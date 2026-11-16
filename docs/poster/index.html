@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>知径 Pathloom · A3 展板</title>
+    <link rel="stylesheet" href="poster.css" />
+  </head>
+  <body>
+    <main class="poster">
+      <!-- 标题区 -->
+      <header class="header">
+        <div class="brand">
+          <div class="brand__mark">径</div>
+          <div>
+            <p class="brand__en">PATHLOOM · AI LEARNING COMPANION</p>
+            <h1 class="brand__cn">知径 Pathloom</h1>
+            <p class="brand__tag">看清你会什么、缺什么，再决定下一步学什么。</p>
+          </div>
+        </div>
+        <div class="meta">
+          <div><strong>课程大作业</strong> · 可运行 Web 程序 + 设计说明</div>
+          <div>对标方向：蓝桥杯视觉艺术设计赛 · 交互设计（UI）非命题</div>
+          <div>姓名【待填写】 · 专业【待填写】 · 指导教师【待填写】</div>
+          <div>2026.11</div>
+        </div>
+      </header>
+
+      <!-- 主张 + 痛点 -->
+      <section class="hero">
+        <div class="statement">
+          <img class="statement__art" src="../assets/poster-hero.png" alt="" />
+          <div class="statement__body">
+            <p class="eyebrow" style="color: #a9bcff">Product Positioning</p>
+            <h2>把「一门课」变成<br />一张图、一条路、<br />一个反馈环。</h2>
+            <p>
+              看不清结构、不知道自己真实掌握到哪一步、计划中断就难以恢复。
+              知径用图谱呈现结构，用掌握度标记位置，用 AI 把目标拆成每周可执行的任务，
+              再用错题诊断持续修正差距。
+            </p>
+            <div class="claim">
+              <span>课程知识图谱</span><span>AI 学习路径</span><span>错题归因</span>
+              <span>掌握度主线</span><span>规则兜底</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pain">
+          <div class="pain__item">
+            <div class="pain__no">01</div>
+            <div class="pain__text">
+              <b>结构不可见</b>
+              <span>复习靠翻目录，不知道知识点之间的先后依赖，容易在难点前反复受挫。</span>
+            </div>
+          </div>
+          <div class="pain__item">
+            <div class="pain__no">02</div>
+            <div class="pain__text">
+              <b>状态不可量</b>
+              <span>「好像会了」无法验证，缺少一个贯穿全站、可随行为变化的掌握度指标。</span>
+            </div>
+          </div>
+          <div class="pain__item">
+            <div class="pain__no">03</div>
+            <div class="pain__text">
+              <b>行动不可续</b>
+              <span>计划太理想、做不完就放弃；错题只对答案，不解决知识根因。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 核心界面 -->
+      <section class="sec-grow">
+        <p class="eyebrow">Core Interface</p>
+        <h2 class="sec-title">核心界面 <span>从整体判断，到具体动作，再到原因定位</span></h2>
+        <div class="rule"></div>
+
+        <div class="mockups">
+          <!-- 看板 -->
+          <article class="mock">
+            <div class="mock__bar">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="mock__name">学习看板</span>
+            </div>
+            <div class="mock__body">
+              <div class="stats">
+                <div class="stat"><em>平均掌握度</em><b>58<i>%</i></b></div>
+                <div class="stat"><em>近 7 天</em><b>210<i>分</i></b></div>
+                <div class="stat"><em>连续打卡</em><b>4<i>天</i></b></div>
+                <div class="stat"><em>薄弱点</em><b>11<i>个</i></b></div>
+              </div>
+              <div class="bars">
+                <div style="height: 42%"></div>
+                <div style="height: 66%"></div>
+                <div style="height: 30%"></div>
+                <div style="height: 88%" class="on"></div>
+                <div style="height: 54%"></div>
+                <div style="height: 74%"></div>
+                <div style="height: 22%"></div>
+              </div>
+              <div class="axis">
+                <span>一</span><span>二</span><span>三</span><span>四</span>
+                <span>五</span><span>六</span><span>日</span>
+              </div>
+              <div class="weak-list">
+                <div class="weak"><i style="background:#e5484d"></i>
+                  <span class="weak__name">平衡树</span>
+                  <span class="track"><span style="width:41%"></span></span>
+                  <span class="weak__val">41</span></div>
+                <div class="weak"><i style="background:#f5a623"></i>
+                  <span class="weak__name">最短路径</span>
+                  <span class="track"><span style="width:47%"></span></span>
+                  <span class="weak__val">47</span></div>
+                <div class="weak"><i style="background:#f5a623"></i>
+                  <span class="weak__name">动态规划</span>
+                  <span class="track"><span style="width:52%"></span></span>
+                  <span class="weak__val">52</span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 图谱 -->
+          <article class="mock">
+            <div class="mock__bar">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="mock__name">知识图谱</span>
+            </div>
+            <div class="mock__body">
+              <div class="graph">
+                <svg viewBox="0 0 100 62" preserveAspectRatio="xMidYMid meet">
+                  <g stroke="#c9cfdd" stroke-width="0.6">
+                    <line x1="18" y1="14" x2="38" y2="24" />
+                    <line x1="38" y1="24" x2="58" y2="14" />
+                    <line x1="38" y1="24" x2="34" y2="42" />
+                    <line x1="34" y1="42" x2="56" y2="46" />
+                    <line x1="58" y1="14" x2="76" y2="26" />
+                    <line x1="76" y1="26" x2="56" y2="46" />
+                    <line x1="18" y1="14" x2="34" y2="42" stroke-dasharray="2 2" />
+                    <line x1="76" y1="26" x2="86" y2="44" />
+                    <line x1="56" y1="46" x2="86" y2="44" />
+                  </g>
+                  <g>
+                    <circle cx="18" cy="14" r="3.4" fill="#16a97a" />
+                    <circle cx="38" cy="24" r="4.6" fill="#6c8cff" />
+                    <circle cx="58" cy="14" r="3.8" fill="#16a97a" />
+                    <circle cx="76" cy="26" r="4.2" fill="#6c8cff" />
+                    <circle cx="34" cy="42" r="5" fill="#f5a623" />
+                    <circle cx="56" cy="46" r="5.6" fill="#e5484d" />
+                    <circle cx="86" cy="44" r="3.2" fill="#f5a623" />
+                    <circle cx="66" cy="34" r="2.6" fill="#8c93a8" />
+                  </g>
+                  <g font-size="3" fill="#5a6178" text-anchor="middle" font-family="sans-serif">
+                    <text x="38" y="21">递归</text>
+                    <text x="56" y="54">动态规划</text>
+                    <text x="34" y="50">贪心</text>
+                  </g>
+                </svg>
+              </div>
+              <div class="legend">
+                <span><i style="background:#e5484d"></i>薄弱</span>
+                <span><i style="background:#f5a623"></i>待补</span>
+                <span><i style="background:#6c8cff"></i>稳固</span>
+                <span><i style="background:#16a97a"></i>掌握</span>
+              </div>
+              <div class="card" style="padding:2.2mm;border-radius:2mm">
+                <div style="font-size:5.6pt;color:#8c93a8">已选知识点</div>
+                <div style="font-size:7.4pt;font-weight:600;margin:0.6mm 0">动态规划入门 · 52%</div>
+                <div style="font-size:5.4pt;color:#5a6178;line-height:1.6">
+                  前置：递归 / 分治思想（已稳固）｜后继：背包问题
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 路径 -->
+          <article class="mock">
+            <div class="mock__bar">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="mock__name">学习路径</span>
+            </div>
+            <div class="mock__body mock__body--top">
+              <div class="progress"><span></span></div>
+              <div class="week">
+                <div class="week__head"><b>第 1 周 · 线性结构</b><span>3 任务 / 150′</span></div>
+                <div class="task done"><i class="box"></i><span>攻克「数组与线性表」</span></div>
+                <div class="task done"><i class="box"></i><span>攻克「链表」</span></div>
+                <div class="task"><i class="box"></i><span>栈与队列的对比练习</span></div>
+              </div>
+              <div class="week">
+                <div class="week__head"><b>第 2 周 · 树结构</b><span>3 任务 / 165′</span></div>
+                <div class="task"><i class="box"></i><span>二叉树遍历与还原</span></div>
+                <div class="task"><i class="box"></i><span>堆与优先队列</span></div>
+                <div class="task"><i class="box"></i><span>二叉搜索树练习</span></div>
+              </div>
+              <div style="font-size:5.4pt;color:#8c93a8;line-height:1.6">
+                生成来源：AI（失败自动切换规则引擎）｜打卡后掌握度 +4
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 交互流程 -->
+      <section>
+        <p class="eyebrow">User Flow</p>
+        <h2 class="sec-title">主链路 <span>一条闭环，四次点击</span></h2>
+        <div class="rule"></div>
+        <div class="flow">
+          <div class="step">
+            <div class="step__no">STEP 01</div>
+            <b>建立学习档案</b>
+            <p>三步引导填写昵称、目标课程与每周可投入时长，并生成 66 个知识点的掌握度基线。</p>
+          </div>
+          <div class="step">
+            <div class="step__no">STEP 02</div>
+            <b>探索知识图谱</b>
+            <p>拖拽与缩放查看课程结构，颜色即掌握度；点击节点查看前置、后继与学习建议。</p>
+          </div>
+          <div class="step">
+            <div class="step__no">STEP 03</div>
+            <b>生成并推进路径</b>
+            <p>输入目标与截止日期，AI 拆解为周任务；可打卡、调时长、调顺序，进度自动回写。</p>
+          </div>
+          <div class="step">
+            <div class="step__no">STEP 04</div>
+            <b>诊断并修正</b>
+            <p>错题归因到具体知识点，给出错因、建议与练习，掌握度同步下降，图谱即刻变色。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 设计规范 + 创新点 -->
+      <section class="bottom">
+        <div>
+          <p class="eyebrow">Design System</p>
+          <h2 class="sec-title">设计规范 <span>色彩语义固定，跨页面不换色</span></h2>
+          <div class="rule"></div>
+          <div class="swatches">
+            <div class="swatch"><i style="background:#3a5bd9"></i><span>主行动</span></div>
+            <div class="swatch"><i style="background:#16a97a"></i><span>进展</span></div>
+            <div class="swatch"><i style="background:#f5a623"></i><span>待补</span></div>
+            <div class="swatch"><i style="background:#e5484d"></i><span>薄弱</span></div>
+            <div class="swatch"><i style="background:#0e1330"></i><span>深色场</span></div>
+          </div>
+          <div style="margin-top:3mm">
+            <div class="type-row"><b>看清你会什么</b><span>28 / 600 · Page Title</span></div>
+            <div class="type-row"><b>章节掌握度分布</b><span>18 / 500 · Section</span></div>
+            <div class="type-row"><span>把一门课拆成一张可探索的知识网络</span><span>14 / 400 · Body</span></div>
+            <div class="type-row"><span>近 7 天累计 210 分钟</span><span>12 / 400 · Caption</span></div>
+          </div>
+          <div style="margin-top:2.5mm;font-size:6.4pt;color:#5a6178;line-height:1.7">
+            四态强制：加载用骨架屏、空状态必带下一步、错误给原因与重试、成功用顶部轻提示。
+            键盘可达，正文对比度 ≥ 4.5:1，状态不单独依赖颜色传达。
+          </div>
+        </div>
+
+        <div>
+          <p class="eyebrow">Innovation &amp; Architecture</p>
+          <h2 class="sec-title">创新点 <span>机制层面的差异化</span></h2>
+          <div class="rule"></div>
+          <div class="points">
+            <div class="point">
+              <b>掌握度即主数据</b>
+              <p>打卡、诊断统一走一个更新入口，图谱 / 雷达 / 薄弱点 / 任务同源，机制上消除口径冲突。</p>
+            </div>
+            <div class="point">
+              <b>AI + 规则双引擎</b>
+              <p>强制 JSON 契约，超时或越界即降级；结果标注真实来源，让 AI 可被信任也可被质疑。</p>
+            </div>
+            <div class="point">
+              <b>图谱即导航</b>
+              <p>节点同时是状态与入口：看结构 → 定缺口 → 生成路径 / 去做诊断，看图直接转为行动。</p>
+            </div>
+            <div class="point">
+              <b>规范可验证</b>
+              <p>把色彩、字阶、组件状态做成可交互的设计规范页，设计说明不止于文字。</p>
+            </div>
+          </div>
+          <div class="arch">
+            Vue 3 + Vite + TS + Tailwind + ECharts ｜ Pinia + Vue Router<br />
+            Spring Boot 3.2 (JDK 17) + MyBatis-Plus 3.5 + MySQL 8.0<br />
+            JWT 鉴权 · OpenAI 兼容 LLM（外置配置）· 规则引擎兜底 · ai_log 审计
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div>演示账号 <b>demo / 123456</b> · 前端 5173 · 后端 8081</div>
+        <div>预置 2 门课程 · <b>66</b> 个知识点 · 10 张数据表 · 6 个核心页面</div>
+        <div>2026 课程大作业 · 知径 Pathloom</div>
+      </footer>
+    </main>
+  </body>
+</html>
