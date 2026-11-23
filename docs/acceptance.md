@@ -109,6 +109,6 @@ SELECT (SELECT COUNT(*) FROM course) AS 课程数,
 
 | 项目 | 说明 | 位置 |
 | --- | --- | --- |
-| 署名信息 | 姓名 / 学号 / 专业 / 班级 / 指导教师 | `docs/report.md` 开头表格与第十一节；`docs/poster/index.html` 头部「【待填写】」 |
+| 署名信息 | 姓名 / 学号 / 专业 / 班级 / 指导教师 | `docs/report.md` 开头表格与第十一节；`docs/poster/index.html` 头部（已补全） |
 | 大模型 Key | 决定演示时是「AI 生成」还是「规则引擎」 | 启动时 `start.ps1` 询问，或设 `LLM_API_KEY` |
 | 是否参赛 | 若报名蓝桥杯交互设计（UI）非命题，需按官网要求提交作品集与原创性声明 | 官网 design.lanqiao.cn |
