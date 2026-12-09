@@ -342,6 +342,7 @@ CI 使用早期 JDK 17 会报 `invalid flag: -proc:full`。
 - 2026-12-09 在 Gitee Go 实际运行：`#1`（Webhook 触发）与 `#2`（手动触发）两次构建均成功，
   「后端测试」「前端测试与构建」两个阶段全绿；后端跑在 JDK 17，前端跑在 Node 20。
 - 这同时验证了 `annotationProcessorPaths` 在 JDK 17 下可用（此前只在本机 JDK 23 验证过）。
+- 2026-12-09 复验：`9a3f266`（61 个测试 / 83.4% 覆盖率）推送后构建全绿（用户确认）。
 
 **踩过的坑**：新版 Gitee Go 的 `stage` 是标识字符串，`steps` 必须与 `stage` 同级；
 触发器分支用 `precise`/`prefix` 而不是 `include`（`include` 是正则匹配）。

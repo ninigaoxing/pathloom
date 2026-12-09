@@ -311,8 +311,9 @@ cd backend
 powershell -ExecutionPolicy Bypass -File scripts\check.ps1
 ```
 
-> 已在本仓库 Gitee Go 上跑通（2026-12-09）：`#1`、`#2` 两次构建均成功，
-> 后端 JDK 17 的 `mvn test` 与前端 Node 20 的 `npm ci / test / build` 全绿。
+> 已在本仓库 Gitee Go 上跑通（2026-12-09）：`#1`、`#2` 及后续提交（含 `9a3f266`）构建均成功，
+> 后端 JDK 17 的 `mvn test`（含 75% 覆盖率门禁）与前端 Node 20 的
+> `npm ci / typecheck / test / build` 全绿。
 
 ### 6.6 安全与许可
 
