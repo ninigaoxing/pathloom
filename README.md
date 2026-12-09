@@ -137,8 +137,8 @@ cd backend
 .\mvnw.cmd test
 ```
 
-预期：`Tests run: 21, Failures: 0, Errors: 0`，`BUILD SUCCESS`。测试基于 JUnit 5 + Mockito，
-不启动 Spring、不连 MySQL，也不会改动演示数据。
+预期：`Tests run: 29, Failures: 0, Errors: 0`，`BUILD SUCCESS`。测试基于 JUnit 5 + Mockito，
+不连 MySQL、不会改动演示数据；控制器测试只加载 MVC 切片（不加载 MyBatis）。
 
 | 测试类 | 用例 | 覆盖点 |
 | --- | --- | --- |
@@ -148,6 +148,7 @@ cd backend
 | `GraphServiceTest` | 2 | 图谱节点/边/平均掌握度/薄弱与优势计数、课程不存在 404 |
 | `PlanServiceTest` | 4 | LLM 正常返回 → AI 计划 + `ai_log=success`；LLM 异常 → 规则兜底 + `error`；kpId 越界 → 规则兜底 + `fallback`；课程不存在 404 |
 | `OpenAiCompatibleClientTest` | 5 | 5xx 按 `LLM_MAX_RETRIES` 重试、默认 0 次不重试、4xx 去掉 `response_format` 重试一次、4xx 持续失败包装为 `LlmException`、缺 Key 不发请求 |
+| `ApiControllerTest` | 8 | 统一响应体、参数校验 422、JWT 缺 token / 坏 token 401、课程 / 图谱 / 路径生成接口（Service mock） |
 
 > 本机 JDK 23 已跑通；JDK 17 为项目最低要求（Spring Boot 3.2 支持 17+）。
 > `backend/pom.xml` 已固定 `lombok 1.18.36`、`-proc:full`、`mockito 5.23.0`，

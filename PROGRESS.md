@@ -8,12 +8,13 @@
 | 优先级 | 任务 | 状态 | 备注 |
 | --- | --- | --- | --- |
 | P1 | 清理仓库（课程材料 / README 目录名） | 已完成 | 见下方任务记录 |
-| P1 | 补 JUnit 测试（≥10） | 已完成 | 5 个测试类、16 个用例，`mvnw test` 退出码 0 |
+| P1 | 补 JUnit 测试（≥10） | 已完成 | 7 个测试类、29 个用例，`mvnw test` 退出码 0 |
 | P2 | README「测试 / 验收」章节 | 已完成 | 新增「六、测试与验收」：21 项单测、10 项 e2e 覆盖点、3 种降级验证方法、演示账号 |
 | P3 | `LLM_MAX_RETRIES` 参数化 | 已完成 | 默认 0 保持旧行为；顺带修复 4xx 重试后异常未包装、导致不降级的缺陷 |
 | P3 | 2 分钟演示录屏 / GIF | 已完成 | 67 秒 MP4 + 32 秒 GIF（`output/`），Playwright + Edge 录制 |
 | 补充 | 降级脚本 `llm-fallback-check.ps1` 参数化 | 已完成 | 去掉旧机器硬编码；临时 MySQL 上真跑 `EXIT=0` |
 | 补充 | 一键启动（MySQL 自动检测/启动） | 已完成 | 新增 `start-mysql.ps1`；`start.ps1` 增加 `-CheckOnly` 与端口预检 |
+| 补充 | 控制器层 `@WebMvcTest` | 已完成 | 8 个用例；测试切片不加载 MyBatis/数据库 |
 
 ## 任务记录
 
@@ -210,3 +211,28 @@ kpId 越界、`ai_log` 写入；让 `cd backend; .\mvnw.cmd test` 可独立验�
 
 **未验证**：没有用真实 root 密码完整跑一遍 `start.ps1` 启动前后端（密码未知）；
 自动启动分支用的是隔离数据目录，`-CheckOnly` 与 `start-mysql.ps1` 已单独验证。
+
+### 2026-12-09 控制器层 @WebMvcTest（8 个用例）
+
+**目标**：补 HTTP 层契约测试：统一响应体、参数校验、JWT 过滤器、异常映射，且不依赖数据库。
+
+**问题**：直接用 `@WebMvcTest` 会加载主类上的 `@MapperScan`，启动时报
+`Property 'sqlSessionFactory' or 'sqlSessionTemplate' are required`。
+
+**解决**：新增测试专用配置 `com.pathloom.webtest.WebSliceTestApplication`，
+只 `@Import` 控制器、`GlobalExceptionHandler`、`JwtAuthFilter`、`WebConfig`，不扫描 MyBatis；
+测试用 `@WebMvcTest` + `@ContextConfiguration` 指向它，`JwtUtil` 用 `@MockBean`。
+
+**覆盖（8 个）**：
+- 登录成功返回 token 与用户信息
+- 用户名空白 → `code=422`
+- 缺 token → HTTP 401 / `code=401`「请先登录」
+- 坏 token → HTTP 401 / `code=401`「登录已过期」
+- 带 token 查课程列表
+- 带 token 查图谱（节点掌握度与统计）
+- 带 token 生成路径（source / totalWeeks）
+- 目标空白 → `code=422`
+
+**验证**：
+- `-Dtest=ApiControllerTest` → 8 个用例全过
+- 全量 `.\mvnw.cmd test` → `EXIT=0`，`Tests run: 29, Failures: 0, Errors: 0, Skipped: 0`，`BUILD SUCCESS`
