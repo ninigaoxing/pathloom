@@ -1,7 +1,8 @@
 # 知径 Pathloom · 验收清单
 
 > 用途：现场演示前的 5 分钟自检。全部勾选即可交付。
-> 当前状态：后端与前端已在**本机运行中**（后端 8081、前端 5173），可直接打开 http://localhost:5173
+> 当前状态（2026-12-09）：JDK 23.0.2 + MySQL 8.0.29 上实测通过 21 个单元测试与 10 项 e2e；
+> 服务默认不常驻，按下面步骤启动即可。
 
 ---
 
@@ -9,9 +10,9 @@
 
 | 项目 | 要求 | 本机实测 |
 | --- | --- | --- |
-| JDK | 17+ | 17.0.20.1 ✔ |
-| Node / npm | 18+ / 9+ | 24.19.0 / 11.17.0 ✔ |
-| MySQL | 8.0+ | 8.0.46（服务 MySQL80 运行中）✔ |
+| JDK | 17+ | 23.0.2 ✔（17 为最低要求，pom 已兼容 23） |
+| Node / npm | 18+ / 9+ | 22.12.0 / 10.9.0 ✔ |
+| MySQL | 8.0+ | 8.0.29（`D:\MySQL`，start.ps1 自动启动）✔ |
 | Maven | 无需安装 | backend 自带 mvnw，已验证 3.9.9 ✔ |
 | 端口 | 8081 后端、5173 前端 | 均可用（8080 被系统服务占用，故后端改用 8081） |
 
@@ -20,8 +21,11 @@
 ## 二、启动步骤（3 步）
 
 ```powershell
-# 1. 一键启动（会询问 MySQL 密码，可选输入大模型 Key）
+# 1. 一键启动（自动检查/启动 MySQL，询问密码；可选输入大模型 Key）
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
+
+# 只想检查环境、不启动服务
+powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -CheckOnly
 
 # 2. 打开前端
 start http://localhost:5173
@@ -36,6 +40,8 @@ start http://localhost:5173
 powershell -ExecutionPolicy Bypass -File scripts\e2e-check.ps1      # 期望 10 项 PASS
 powershell -ExecutionPolicy Bypass -File scripts\llm-fallback-check.ps1  # 期望"已自动降级"
 ```
+
+> 2026-12-09 实测：`e2e-check.ps1` 10/10 PASS；`llm-fallback-check.ps1` 自动降级并写入 `ai_log`。
 
 ---
 

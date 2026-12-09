@@ -29,9 +29,9 @@
 
 ## 二、环境要求
 
-- JDK 17 及以上（原开发环境 17.0.20.1；JDK 23 下的编译与单元测试已兼容验证）
-- Node.js 18+（本机已验证 24.19.0，npm 11.17）
-- MySQL 8.0（本机已验证 8.0.46，服务名 `MySQL80`）
+- JDK 17 及以上（JDK 17 为最低要求；本机 23.0.2 已实测编译、单测与运行）
+- Node.js 18+（本机已验证 22.12.0，npm 10.9）
+- MySQL 8.0+（本机 8.0.29，位于 `D:\MySQL\mysql-8.0.29-winx64`；`start.ps1` 会自动检测并尝试启动）
 - **无需安装 Maven**：后端自带 Maven Wrapper（`backend/mvnw.cmd`），首次运行会自行下载 Maven 与依赖
 
 ---
@@ -47,13 +47,26 @@
 powershell -ExecutionPolicy Bypass -File scripts\init-db.ps1
 ```
 
+MySQL 还没运行时，可先单独启动：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start-mysql.ps1
+```
+
 ### 2. 启动前后端
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 ```
 
-脚本会依次询问 MySQL 密码、可选大模型 Key，然后打开两个窗口分别启动后端与前端。
+脚本会先检查 3306：MySQL 未运行时会尝试自动启动（Windows 服务或便携版）；
+随后询问 MySQL 密码、可选大模型 Key，再打开两个窗口分别启动后端与前端。
+
+只想检查环境、不启动服务：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -CheckOnly
+```
 
 手动启动：
 
@@ -240,6 +253,12 @@ Pathloom/
 **Q：后端启动报 `Access denied for user 'root'`**
 A：数据库密码只从环境变量读取（仓库里不存任何密码）。设置 `$env:DB_PASSWORD="你的密码"` 后再启动，
 或直接用 `scripts\start.ps1`，它会交互式询问密码。
+
+**Q：MySQL 未运行 / 3306 没有监听**
+A：`scripts\start.ps1` 会自动尝试启动；也可单独运行
+`powershell -ExecutionPolicy Bypass -File scripts\start-mysql.ps1`。
+它会优先启动 Windows 服务，其次在常见目录查找便携版 mysqld。
+仍失败时用 `-BaseDir`（安装目录）或 `-DataDir`（数据目录）显式指定。
 
 **Q：8080 / 5173 端口被占用**
 A：本机 8080 已被系统服务 `ApplicationWebServer.exe` 占用，因此后端默认端口改为 **8081**；

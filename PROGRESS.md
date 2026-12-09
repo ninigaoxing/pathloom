@@ -13,6 +13,7 @@
 | P3 | `LLM_MAX_RETRIES` 参数化 | 已完成 | 默认 0 保持旧行为；顺带修复 4xx 重试后异常未包装、导致不降级的缺陷 |
 | P3 | 2 分钟演示录屏 / GIF | 已完成 | 67 秒 MP4 + 32 秒 GIF（`output/`），Playwright + Edge 录制 |
 | 补充 | 降级脚本 `llm-fallback-check.ps1` 参数化 | 已完成 | 去掉旧机器硬编码；临时 MySQL 上真跑 `EXIT=0` |
+| 补充 | 一键启动（MySQL 自动检测/启动） | 已完成 | 新增 `start-mysql.ps1`；`start.ps1` 增加 `-CheckOnly` 与端口预检 |
 
 ## 任务记录
 
@@ -185,3 +186,27 @@ kpId 越界、`ai_log` 写入；让 `cd backend; .\mvnw.cmd test` 可独立验�
 - 录制后已停止后端 / Vite / 临时 MySQL，3306 / 8081 / 5173 均已释放
 
 **说明**：录屏未配置 LLM Key，界面会标注「规则引擎」，符合项目的降级设计。
+
+### 2026-12-09 一键启动完善（MySQL 自动检测/启动）
+
+**背景**：本机 MySQL 未注册服务、3306 不监听，直接跑 `start.ps1` 会连不上数据库；
+`init-db.ps1` 也只在 `Program Files` 找 mysql.exe，识别不到 `D:\MySQL`。
+
+**改动**：
+- 新增 `scripts/start-mysql.ps1`：3306 已监听则直接返回；优先启动 Windows 服务；
+  否则在常见目录（`D:\MySQL`、`D:\mysql`、`Program Files`）查找便携版 mysqld；
+  支持 `-BaseDir`、`-DataDir`、`-Port`、`-DryRun`；启动后轮询端口，失败打印日志尾部。
+- `scripts/start.ps1`：启动前自动调用 `start-mysql.ps1`；新增 `-CheckOnly` 只做环境检查；
+  预检 8081/5173，被占用时明确报错；`Test-PathloomPort` 用 TcpClient 600ms 探测。
+- `scripts/init-db.ps1`：mysql.exe 搜索范围补上 `D:\MySQL\mysql-8.0.29-winx64` 等便携版路径。
+- README：环境要求、快速启动、FAQ（MySQL 未运行）同步；`docs/acceptance.md` 更新为 2026-12-09 实测环境。
+
+**验证（真实执行）**：
+- `start-mysql.ps1 -DryRun` → 正确识别 `D:\MySQL\mysql-8.0.29-winx64\bin\mysqld.exe` 与 `my.ini`
+- `start-mysql.ps1 -DataDir tmp/mysql-data` → 启动成功（PID 28912），3306 可查询（course=2）
+- MySQL 运行时 `start.ps1 -CheckOnly` → `EXIT=0`
+- 停止 MySQL 后 `start.ps1 -CheckOnly` → `EXIT=1`，提示「MySQL 未监听 3306」
+- 两个脚本通过 PowerShell 语法解析（UTF-8 BOM，兼容 Windows PowerShell 5.1）
+
+**未验证**：没有用真实 root 密码完整跑一遍 `start.ps1` 启动前后端（密码未知）；
+自动启动分支用的是隔离数据目录，`-CheckOnly` 与 `start-mysql.ps1` 已单独验证。

@@ -12,8 +12,13 @@ $seed = Join-Path $root "db\seed.sql"
 
 $mysqlCandidates = @(
     "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe",
-    "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe"
+    "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe",
+    "D:\MySQL\mysql-8.0.29-winx64\bin\mysql.exe",
+    "D:\mysql\mysql-8.0.29-winx64\bin\mysql.exe"
 )
+foreach ($dir in Get-ChildItem 'D:\MySQL', 'D:\mysql' -Directory -ErrorAction SilentlyContinue) {
+    $mysqlCandidates += Join-Path $dir.FullName 'bin\mysql.exe'
+}
 $mysql = $mysqlCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $mysql) {
     $cmd = Get-Command mysql.exe -ErrorAction SilentlyContinue
