@@ -9,32 +9,30 @@ triggers:
         - main
 
 stages:
-  - stage:
-      name: backend
-      displayName: 后端测试
-      strategy: naturally
-      trigger: auto
-      steps:
-        - step: build@maven
-          name: backend_test
-          displayName: Maven 测试（JDK 17）
-          jdkVersion: 17
-          mavenVersion: 3.9.9
-          mavenPomFile: backend/pom.xml
-          commands:
-            - mvn -B -f backend/pom.xml test
+  - stage: backend
+    displayName: 后端测试
+    strategy: naturally
+    trigger: auto
+    steps:
+      - step: build@maven
+        name: backend_test
+        displayName: Maven 测试（JDK 17）
+        jdkVersion: 17
+        mavenVersion: 3.9.9
+        mavenPomFile: backend/pom.xml
+        commands:
+          - mvn -B -f backend/pom.xml test
 
-  - stage:
-      name: frontend
-      displayName: 前端测试与构建
-      strategy: naturally
-      trigger: auto
-      steps:
-        - step: build@nodejs
-          name: frontend_check
-          displayName: Node 测试与构建
-          nodeVersion: 20.19.0
-          commands:
-            - npm --prefix frontend ci
-            - npm --prefix frontend test
-            - npm --prefix frontend run build
+  - stage: frontend
+    displayName: 前端测试与构建
+    strategy: naturally
+    trigger: auto
+    steps:
+      - step: build@nodejs
+        name: frontend_check
+        displayName: Node 测试与构建
+        nodeVersion: 20.19.0
+        commands:
+          - npm --prefix frontend ci
+          - npm --prefix frontend test
+          - npm --prefix frontend run build
