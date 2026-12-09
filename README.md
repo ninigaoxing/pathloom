@@ -158,6 +158,8 @@ powershell -ExecutionPolicy Bypass -File scripts\e2e-check.ps1
 
 > 注意：第 6～8 项会写入演示账号数据（新计划、新诊断记录），建议在正式演示前跑一遍确认链路，
 > 跑完可重新导入 `db/seed.sql` 恢复初始演示状态。
+>
+> 本机实测（2026-12-09）：MySQL 8.0.29 + JDK 23 下 10 项全部 `[PASS]`。
 
 ### 6.3 大模型降级验证
 
@@ -183,6 +185,7 @@ $env:LLM_TIMEOUT="8"
 ```
 
 重启后端 → 生成路径。预期连接被拒绝后很快回退（若网络层超时，最多 8 秒），`source=RULE`。
+本机实测（2026-12-09，`LLM_MAX_RETRIES=1`）：0.3 秒回退，`source=RULE`，`ai_log` 新增 `error / 243ms`。
 
 **查审计日志**（确认降级被记录）：
 

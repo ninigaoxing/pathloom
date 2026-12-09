@@ -11,7 +11,7 @@
 | P1 | 补 JUnit 测试（≥10） | 已完成 | 5 个测试类、16 个用例，`mvnw test` 退出码 0 |
 | P2 | README「测试 / 验收」章节 | 已完成 | 新增「六、测试与验收」：21 项单测、10 项 e2e 覆盖点、3 种降级验证方法、演示账号 |
 | P3 | `LLM_MAX_RETRIES` 参数化 | 已完成 | 默认 0 保持旧行为；顺带修复 4xx 重试后异常未包装、导致不降级的缺陷 |
-| P3 | 2 分钟演示录屏 / GIF | 无法进行 | 本机无 MySQL 服务，前后端起不来；等环境恢复后再做 |
+| P3 | 2 分钟演示录屏 / GIF | 无法进行 | 缺浏览器录屏/自动化工具；应用本身已在临时 MySQL 上跑通，可人工录制 |
 
 ## 任务记录
 
@@ -109,3 +109,26 @@ kpId 越界、`ai_log` 写入；让 `cd backend; .\mvnw.cmd test` 可独立验�
 - 新增用例：5xx 重试到上限、默认 0 不重试、4xx 去掉 `response_format` 后成功、4xx 持续失败包装为 `LlmException`、缺 Key 不发请求
 
 **未验证**：没有调用真实 DeepSeek 接口（本机无 Key、无 MySQL），重试与 4xx 行为由本地 HTTP 服务模拟。
+
+### 2026-12-09 环境补测：真实 e2e 与降级验证（非代码改动，仅验证）
+
+**背景**：本机没有 MySQL 服务（3306 无监听），但发现 `D:\MySQL\mysql-8.0.29-winx64` 有完整安装。
+为了不碰原有 `data` 目录，新建了隔离实例：
+
+- `tmp/mysql-data`（git 忽略）用 `mysqld --initialize-insecure` 初始化，root 空密码
+- `--port=3306 --character-set-server=utf8mb4` 启动，只监听 127.0.0.1
+- 后端以 `DB_PASSWORD`（空）启动，`schema.sql` / `data.sql` 自动建表与灌入 2 门课 66 个知识点
+
+**e2e 结果（真实执行 `scripts/e2e-check.ps1`）**：
+- `EXIT=0`，`10 [PASS] / 0 [FAIL]`
+- 关键数据：课程 2 门；图谱节点 36 / 关系 42 / 均掌握度 56%；看板 4 卡；
+  路径生成 2 周；打卡后回滚；诊断归因「背包问题」掌握度 50 → 43；诊断历史 2 条
+
+**降级结果（手工等价流程，`LLM_API_KEY=sk-test-invalid`、`LLM_BASE_URL=http://127.0.0.1:9`、`LLM_MAX_RETRIES=1`）**：
+- 生成路径耗时 0.3 秒，`source=RULE`，`usedAi=false`
+- `ai_log` 新增记录：`scene=plan, status=error, latency_ms=243, response=模型服务超时或不可达`
+
+**清理**：后端与临时 MySQL 均已停止，3306 / 8081 已释放；`tmp/mysql-data` 保留以便下次复用（已在 .gitignore）。
+
+**说明**：未运行 `scripts/llm-fallback-check.ps1` 本身——它硬编码旧机器路径、默认密码 123456，
+并会 `Stop-Process java` 杀掉所有 Java 进程；本次用等价手工流程验证，不修改该脚本。
