@@ -13,3 +13,7 @@ tmp/
 # 课程提交材料：本地留存，不入库（约 15 MB 二进制，含源码 zip 快照）
 课程报告交付/
 /Vue课程报告-*.docx
+
+# 演示素材：原始录屏不入库，交付只保留 GIF / MP4
+output/demo-raw/
+output/*.webm

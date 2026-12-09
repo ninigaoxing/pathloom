@@ -5,6 +5,11 @@
 
 作品定位对标 **蓝桥杯视觉艺术设计赛 · 交互设计（UI）非命题**，交付物包含可运行程序、课程报告（设计说明）与 A3 展板。
 
+![Pathloom 演示：登录 → 看板 → 图谱 → 路径 → 诊断](output/Pathloom-demo.gif)
+
+> GIF 为 32 秒高光（7fps / 800px）；完整 67 秒录屏见 [`output/Pathloom-demo.mp4`](output/Pathloom-demo.mp4)，
+> 覆盖登录、看板、图谱缩放、路径重生成、错题诊断与设计规范。
+
 ---
 
 ## 一、交付物清单
