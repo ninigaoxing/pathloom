@@ -140,6 +140,14 @@ cd backend
 预期：`Tests run: 29, Failures: 0, Errors: 0`，`BUILD SUCCESS`。测试基于 JUnit 5 + Mockito，
 不连 MySQL、不会改动演示数据；控制器测试只加载 MVC 切片（不加载 MyBatis）。
 
+一条命令跑完后端测试 + 前端检查：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\check.ps1
+```
+
+加 `-E2E` 会在后端已启动时再跑全链路自测；加 `-SkipFrontend` 只跑后端。
+
 | 测试类 | 用例 | 覆盖点 |
 | --- | --- | --- |
 | `JwtUtilTest` | 3 | token 签发/解析闭环、篡改拒绝、短密钥启动校验 |

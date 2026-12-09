@@ -17,6 +17,7 @@
 | 补充 | 控制器层 `@WebMvcTest` | 已完成 | 8 个用例；测试切片不加载 MyBatis/数据库 |
 | 补充 | 数据脚本一致性核对 | 已完成 | `db` 与 `resources` 下的 schema/seed 字节一致（SHA-256 相同） |
 | 补充 | 测试/验收文档同步 | 已完成 | `report.md` 补 7.7 自动化回归；`acceptance.md` 更新为 29 个测试 |
+| 补充 | 一键检查 `check.ps1` + `.gitattributes` | 已完成 | 3/3 通过（29 测试 + typecheck + build） |
 
 ## 任务记录
 
@@ -260,3 +261,19 @@ kpId 越界、`ai_log` 写入；让 `cd backend; .\mvnw.cmd test` 可独立验�
   7.6 标注为原始开发机记录；新增 7.7 自动化回归表（29 个测试 / e2e 10 项 / 降级 / 前端构建）
 
 **验证**：核对文档中的命令与数字；本次只改文档，未改代码，未重复跑测试。
+
+### 2026-12-09 一键检查与换行规范
+
+**改动**：
+- 新增 `scripts/check.ps1`：依次跑后端 `mvnw test`、前端 `typecheck`、`build`；
+  支持 `-E2E`（需后端已启动）与 `-SkipFrontend`；失败时打印日志末尾并返回非 0。
+- 新增 `.gitattributes`：`* text=auto`，ps1/cmd 用 CRLF、sh 用 LF，
+  gif/mp4/webm/docx/zip 标记为二进制，消除每次提交的 LF→CRLF 警告。
+- README 6.1 增加一键检查用法。
+
+**验证（真实执行）**：
+- `powershell -ExecutionPolicy Bypass -File scripts\check.ps1` → 3 项全部 `[PASS]`，`CHECK_EXIT=0`
+- 后端：`Tests run: 29, Failures: 0, Errors: 0`
+- `git check-attr` 确认 `*.ps1` 为 `text eol=crlf`、GIF 为 binary
+
+**未验证**：`-E2E` 分支尚未真跑（需要后端 + MySQL 同时启动），留待下一轮联调。
