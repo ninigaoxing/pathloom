@@ -1,6 +1,8 @@
 # 进度记录（PROGRESS）
 
 > 规则：每完成一项任务就更新本文件；只记录真实执行过的命令与结果，不写「应该通过」。
+> 约定（2026-12-09）：所有安装、工具、临时文件与任务产物统一放 D 盘；C 盘不新增安装。
+> Docker 安装目录 `D:\Docker`，数据目录 `D:\DockerData`。
 > 最近更新：2026-12-09
 
 ## 任务看板
@@ -21,7 +23,7 @@
 | 补充 | 前端 Vitest 组件测试 | 已完成 | 4 个文件 / 7 个用例，`npm test` 全绿 |
 | 补充 | 构建可移植性 + 真实 LLM 门控测试 | 已完成（真实调用通过） | JDK 17 CI 通过；DeepSeek 实连成功，e2e 来源 AI |
 | 补充 | Gitee Go CI | 已完成（已跑通） | `.workflow/pathloom-ci.yml`；`#1`/`#2` 构建全绿 |
-| 补充 | Docker 部署 | 已完成（未本机构建） | compose + 前后端 Dockerfile + Nginx；YAML 已校验 |
+| 补充 | Docker 部署 | 已完成（已构建运行） | 容器版 e2e 10/10；安装与数据均在 D 盘 |
 | 补充 | 真实 MySQL 验证 | 已完成 | 密码 123456：init-db + 后端 + e2e 10/10 |
 | 补充 | 安全加固（CORS / 登录限流 / LICENSE） | 已完成 | CORS 可配置、5 次失败限流、MIT |
 | 补充 | JaCoCo + CI typecheck | 已完成 | 行覆盖 46.8%，报告已生成 |
@@ -368,6 +370,25 @@ CI 使用早期 JDK 17 会报 `invalid flag: -proc:full`。
 - `.env.example` 提供 `MYSQL_ROOT_PASSWORD` / `JWT_SECRET` / LLM 参数模板；`.env` 已加入 `.gitignore`
 - `application.yml` 支持 `DB_HOST` / `DB_PORT`，便于容器内网访问 mysql
 - 校验：PyYAML 解析通过；**本机未安装 Docker，未构建运行**
+
+### 2026-12-09 Docker 实际安装与运行（全在 D 盘）
+
+**安装曲折**：
+- 第一次用 winget 默认安装到 `C:\Program Files\Docker`（约 3.9 GB），随后卸载并清理，C 盘恢复。
+- 重新下载安装器，使用 `--installation-dir=D:\Docker --wsl-default-data-root=D:\DockerData` 安装；
+  主程序 3.22 GB 在 `D:\Docker`，数据盘 `D:\DockerData`。
+- 安装器仍把 689 MB CLI 插件放回 `C:\Program Files\Docker`，已移到 `D:\DockerCli`，
+  原路径用目录联接（Junction）指回，C 盘只剩联接。
+- WSL 3.0.5 通过提权 winget 安装（先 `dism` 启用 WSL / VirtualMachinePlatform 并重启）。
+- Docker Hub 直连超时，在 `%USERPROFILE%\.docker\daemon.json` 配置 registry mirror
+  （`docker.m.daocloud.io`、`docker.1panel.live`）后拉取成功。
+- 当前 C 盘可用约 34.2 GB，D 盘约 156 GB。
+
+**构建运行**：
+- `docker compose up -d --build` 成功：mysql / backend / frontend 三个容器 Up，MySQL healthy；
+- 后端镜像内 JDK 17.0.21，启动 3.7s；
+- 容器版 `e2e-check.ps1` → **10/10 PASS**；`http://localhost:5173` 返回 200；
+- `.env` 仅本地生成（`MYSQL_ROOT_PASSWORD`、随机 `JWT_SECRET`），已被 `.gitignore` 忽略，未提交。
 
 **真实 MySQL 验证（用户提供密码 123456）**：
 - `start-mysql.ps1` 启动 `D:\MySQL` 实例，root 连接成功（8.0.29）

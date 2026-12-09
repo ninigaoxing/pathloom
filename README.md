@@ -104,7 +104,8 @@ docker compose up --build
 - 后端：http://localhost:8081
 - 数据在 `mysql-data` volume；`docker compose down -v` 会清空数据库
 
-> 说明：本机未安装 Docker，容器配置已做 YAML 语法校验，但**未实际构建运行**。
+> 本机实测（2026-12-09）：`docker compose up -d --build` 成功，
+> 容器版 `e2e-check.ps1` **10/10 PASS**，前端 5173 返回 200，MySQL 容器 healthy。
 
 ---
 
@@ -349,6 +350,10 @@ A：Maven Wrapper 需要下载 Maven 与依赖（约 1-3 分钟），之后有�
 
 **Q：AI 功能看起来「不智能」**
 A：说明没有配置 `LLM_API_KEY`，当前走规则引擎。配置后重启即可，无需改代码。
+
+**Q：`docker compose` 拉镜像超时**
+A：Docker Hub 在部分网络不可达。可在 Docker Desktop 的 `daemon.json` 配置
+`registry-mirrors`（例如 `https://docker.m.daocloud.io`），重启引擎后重试。
 
 **Q：中文在数据库里乱码**
 A：脚本已统一 `utf8mb4`；如手工导入，请加 `--default-character-set=utf8mb4`。
