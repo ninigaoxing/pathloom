@@ -24,7 +24,7 @@
 
 ## 二、环境要求
 
-- JDK 17（本机已验证 17.0.20.1）
+- JDK 17 及以上（原开发环境 17.0.20.1；JDK 23 下的编译与单元测试已兼容验证）
 - Node.js 18+（本机已验证 24.19.0，npm 11.17）
 - MySQL 8.0（本机已验证 8.0.46，服务名 `MySQL80`）
 - **无需安装 Maven**：后端自带 Maven Wrapper（`backend/mvnw.cmd`），首次运行会自行下载 Maven 与依赖
@@ -109,23 +109,108 @@ $env:LLM_MODEL="deepseek-chat"
 
 ---
 
-## 五之二、自测脚本
+## 六、测试与验收
 
-后端启动后可直接跑全链路自测（登录 → 课程 → 图谱 → 看板 → 生成路径 → 打卡 → 诊断 → 复核）：
+### 6.1 单元测试（无需数据库，随时可跑）
+
+```powershell
+cd backend
+.\mvnw.cmd test
+```
+
+预期：`Tests run: 16, Failures: 0, Errors: 0`，`BUILD SUCCESS`。测试基于 JUnit 5 + Mockito，
+不启动 Spring、不连 MySQL，也不会改动演示数据。
+
+| 测试类 | 用例 | 覆盖点 |
+| --- | --- | --- |
+| `JwtUtilTest` | 3 | token 签发/解析闭环、篡改拒绝、短密钥启动校验 |
+| `AuthServiceTest` | 5 | 登录成功、密码错误 401、用户不存在 401、重名 409、注册加密与初始化掌握度 |
+| `CourseServiceTest` | 2 | 课程列表、课程知识点列表 |
+| `GraphServiceTest` | 2 | 图谱节点/边/平均掌握度/薄弱与优势计数、课程不存在 404 |
+| `PlanServiceTest` | 4 | LLM 正常返回 → AI 计划 + `ai_log=success`；LLM 异常 → 规则兜底 + `error`；kpId 越界 → 规则兜底 + `fallback`；课程不存在 404 |
+
+> 本机 JDK 23 已跑通；JDK 17 为项目最低要求（Spring Boot 3.2 支持 17+）。
+> `backend/pom.xml` 已固定 `lombok 1.18.36`、`-proc:full`、`mockito 5.23.0`，
+> 用于兼容 JDK 23 的注解处理与 mock。
+
+### 6.2 全链路自测（需后端 + MySQL 已启动）
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\e2e-check.ps1
 ```
 
-预期输出 10 项 `[PASS]`。另有一个降级专项验证（把模型地址指向关闭端口，确认回退到规则引擎并写审计日志）：
+预期输出 **10 项 `[PASS]`**，覆盖：
+
+| # | 覆盖点 | 验证内容 |
+| --- | --- | --- |
+| 1 | 登录 | `demo / 123456` 返回 token 与用户信息 |
+| 2 | 课程列表 | 至少 2 门课 |
+| 3 | 知识图谱 | 节点 > 30、关系 > 30，并返回平均掌握度 |
+| 4 | 看板聚合 | 4 张指标卡，掌握度 / 近 7 天 / 连续天数 / 薄弱点齐全 |
+| 5 | 读取现有路径 | 有活动计划时返回周任务（没有则提示进入生成流程） |
+| 6 | 生成学习路径 | 返回周计划、来源（AI/RULE）与摘要 |
+| 7 | 任务打卡 | 勾选后完成数 +1、进度上升；脚本会自动回滚，保持数据整洁 |
+| 8 | 错题诊断 | 归因知识点，返回掌握度前后值与变化量 |
+| 9 | 看板复核 | 诊断后薄弱点数量同步 |
+| 10 | 诊断历史 | 至少 1 条记录 |
+
+> 注意：第 6～8 项会写入演示账号数据（新计划、新诊断记录），建议在正式演示前跑一遍确认链路，
+> 跑完可重新导入 `db/seed.sql` 恢复初始演示状态。
+
+### 6.3 大模型降级验证
+
+降级语义：**超时、额度不足、返回非 JSON、`kpId` 越界时自动切规则引擎，功能不中断**；
+每次调用都会写 `ai_log`（场景、耗时、状态），便于报告里做可靠性统计。
+
+**方法 A：直接关闭大模型（最简单）**
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\llm-fallback-check.ps1
+$env:LLM_ENABLED="false"
+# 或清空 Key
+$env:LLM_API_KEY=""
 ```
+
+重启后端后生成路径，预期接口返回 `source=RULE`，前端标注「规则引擎」。
+
+**方法 B：模拟模型不可达（走超时/异常分支）**
+
+```powershell
+$env:LLM_API_KEY="sk-test-invalid"
+$env:LLM_BASE_URL="http://127.0.0.1:9"
+$env:LLM_TIMEOUT="8"
+```
+
+重启后端 → 生成路径。预期连接被拒绝后很快回退（若网络层超时，最多 8 秒），`source=RULE`。
+
+**查审计日志**（确认降级被记录）：
+
+```sql
+SELECT id, scene, status, latency_ms, created_at
+FROM pathloom.ai_log ORDER BY id DESC LIMIT 5;
+```
+
+`status` 取值：`success`（模型正常）、`fallback`（返回不可解析或 `kpId` 越界）、`error`（超时/额度/网络）。
+
+**方法 C：脚本自动化**
+
+```powershell
+# 前置：先在 backend 目录执行 .\mvnw.cmd package -DskipTests 生成 jar
+powershell -ExecutionPolicy Bypass -File scripts\llm-fallback-check.ps1 -Root D:\Projects\Pathloom -DbPassword 你的密码
+```
+
+脚本会以 `LLM_BASE_URL=http://127.0.0.1:9` 重启后端，生成一次路径并打印来源与最近 3 条 `ai_log`，
+预期看到「已自动降级」。注意它需要本机 MySQL 客户端（默认路径
+`C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe`），并会强制结束现有 java 进程、占用 8081。
+
+### 6.4 演示账号
+
+| 账号 | 密码 | 说明 |
+| --- | --- | --- |
+| `demo` | `123456` | 首次启动自动创建，自带 3 周计划、已完成任务、错题记录与掌握度基线 |
 
 ---
 
-## 六、目录结构
+## 七、目录结构
 
 ```
 Pathloom/
@@ -133,12 +218,13 @@ Pathloom/
 ├── frontend/           Vue 3 前端
 ├── db/                 建表与种子数据
 ├── docs/               课程报告、设计规范、接口文档、A3 展板
-└── scripts/            建库与一键启动脚本
+├── scripts/            建库与一键启动脚本
+└── PROGRESS.md         任务进度记录（每完成一项更新）
 ```
 
 ---
 
-## 七、常见问题
+## 八、常见问题
 
 **Q：后端启动报 `Access denied for user 'root'`**
 A：数据库密码只从环境变量读取（仓库里不存任何密码）。设置 `$env:DB_PASSWORD="你的密码"` 后再启动，
