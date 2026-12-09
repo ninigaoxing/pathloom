@@ -105,7 +105,8 @@ docker compose up --build
 - 数据在 `mysql-data` volume；`docker compose down -v` 会清空数据库
 
 容器已配置健康检查与 `restart: unless-stopped`：MySQL healthy → 后端 healthy → 前端启动；
-后端以非 root 用户 `pathloom`（uid 999）运行，Nginx 附带基础安全响应头。
+后端以非 root 用户 `pathloom`（uid 999）运行，前端使用 unprivileged Nginx（uid 101，监听 8080）；
+后端通过 MySQL 应用账号 `pathloom` 连库，不使用 root；Nginx 附带基础安全响应头。
 
 > 本机实测（2026-12-09）：`docker compose up -d --build` 成功，
 > 容器版 `e2e-check.ps1` **10/10 PASS**，前端 5173 返回 200，MySQL 容器 healthy。
@@ -312,7 +313,9 @@ powershell -ExecutionPolicy Bypass -File scripts\check.ps1
 - `CORS_ALLOWED_ORIGINS` 可配置允许来源（默认 `*`，生产建议填具体前端域名，逗号分隔）；
 - 登录失败限流：同一用户名 5 分钟内最多 5 次失败，超出返回 `code=429`
   （实测：5 次 `401` 后第 6 次 `429`，其它用户名不受影响）；
-- 后端容器以非 root（uid 999）运行；Nginx 添加 `X-Content-Type-Options`、`X-Frame-Options`、
+- 后端容器以非 root（uid 999）运行；前端为 unprivileged Nginx（uid 101）；
+- 后端使用 MySQL 应用账号 `pathloom`，root 账号仅用于容器初始化；
+- Nginx 添加 `X-Content-Type-Options`、`X-Frame-Options`、
   `Referrer-Policy`、`Permissions-Policy`；
 - 健康检查：`/actuator/health`（仅暴露 health），Docker Compose 按健康状态编排启动；
 - 许可证：MIT，见 [LICENSE](LICENSE)。

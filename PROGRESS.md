@@ -28,6 +28,7 @@
 | 补充 | 安全加固（CORS / 登录限流 / LICENSE） | 已完成 | CORS 可配置、5 次失败限流、MIT |
 | 补充 | JaCoCo + CI typecheck | 已完成 | 行覆盖 46.8%，报告已生成 |
 | 补充 | 生产化加固 | 已完成 | Actuator 健康检查、Compose healthcheck、非 root、Nginx 安全头、覆盖率门禁 40% |
+| 补充 | 容器全链路去 root | 已完成 | 前端 unprivileged Nginx（101）、后端 999、MySQL 应用账号 |
 
 ## 任务记录
 
@@ -445,3 +446,18 @@ CI 使用早期 JDK 17 会报 `invalid flag: -proc:full`。
 - 5173 响应头包含四项安全头
 - 容器版 e2e → **10/10 PASS**
 - `mvnw test` → 36 个（35 通过 + 1 跳过），JaCoCo 输出 `All coverage checks have been met.`
+
+### 2026-12-09 容器全链路去 root
+
+**改动**：
+- 前端镜像改为 `nginxinc/nginx-unprivileged:1.27-alpine`，容器内监听 8080；Compose 映射 `5173:8080`
+- MySQL 增加 `MYSQL_USER=pathloom` / `MYSQL_PASSWORD`；后端 `DB_USERNAME=pathloom`，不再用 root 连库
+- `.env.example` 增加 `MYSQL_PASSWORD`
+
+**验证（真实执行）**：
+- `docker compose down -v` 后重建（新 volume，演示数据重新初始化）
+- `docker compose ps`：mysql / backend / frontend 全部 `(healthy)`
+- `docker exec pathloom-frontend-1 id` → `uid=101(nginx)`
+- `docker exec pathloom-backend-1 id` → `uid=999(pathloom)`
+- 应用账号查询：`CURRENT_USER()=pathloom@%`，`course=2`
+- e2e → **10/10 PASS**；`/actuator/health` 为 UP；四项安全头仍在
