@@ -26,8 +26,8 @@
 | 补充 | Docker 部署 | 已完成（已构建运行） | 容器版 e2e 10/10；安装与数据均在 D 盘 |
 | 补充 | 真实 MySQL 验证 | 已完成 | 密码 123456：init-db + 后端 + e2e 10/10 |
 | 补充 | 安全加固（CORS / 登录限流 / LICENSE） | 已完成 | CORS 可配置、5 次失败限流、MIT |
-| 补充 | JaCoCo + CI typecheck | 已完成 | 行覆盖 46.8%，报告已生成 |
-| 补充 | 生产化加固 | 已完成 | Actuator 健康检查、Compose healthcheck、非 root、Nginx 安全头、覆盖率门禁 40% |
+| 补充 | JaCoCo + CI typecheck | 已完成 | 行覆盖 72%，门禁 60% |
+| 补充 | 生产化加固 | 已完成 | Actuator 健康检查、Compose healthcheck、非 root、Nginx 安全头、覆盖率门禁 |
 | 补充 | 容器全链路去 root | 已完成 | 前端 unprivileged Nginx（101）、后端 999、MySQL 应用账号 |
 
 ## 任务记录
@@ -461,3 +461,15 @@ CI 使用早期 JDK 17 会报 `invalid flag: -proc:full`。
 - `docker exec pathloom-backend-1 id` → `uid=999(pathloom)`
 - 应用账号查询：`CURRENT_USER()=pathloom@%`，`course=2`
 - e2e → **10/10 PASS**；`/actuator/health` 为 UP；四项安全头仍在
+
+### 2026-12-09 覆盖率提升（46.8% → 72%）
+
+**新增测试**：
+- `MasteryServiceTest`（4）：掌握度 map/get、缺失行插入、0/100 边界
+- `DiagnoseServiceTest`（5）：AI 诊断成功、kpId 越界 fallback、LlmException fallback、课程 404、历史记录
+- `DashboardServiceTest`（4）：掌握度/连续打卡/薄弱点聚合、计划任务、首课程回退、无用户
+
+**结果**：
+- 全量测试：`Tests run: 49, Failures: 0, Errors: 0, Skipped: 1`（48 通过 + 1 跳过）
+- 行覆盖：758 / 1053 = **72%**（此前 493 / 1053 = 46.8%）
+- JaCoCo 门禁从 40% 上调到 **60%**，`mvnw test` 输出 `All coverage checks have been met.`

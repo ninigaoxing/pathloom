@@ -163,9 +163,9 @@ cd backend
 .\mvnw.cmd test
 ```
 
-预期：`Tests run: 36, Failures: 0, Errors: 0, Skipped: 1`（35 个通过 + 1 个真实 LLM 测试按环境变量跳过），
+预期：`Tests run: 49, Failures: 0, Errors: 0, Skipped: 1`（48 个通过 + 1 个真实 LLM 测试按环境变量跳过），
 `BUILD SUCCESS`。测试基于 JUnit 5 + Mockito，不连 MySQL、不会改动演示数据；
-控制器测试只加载 MVC 切片（不加载 MyBatis）。JaCoCo 行覆盖率门禁为 **40%**，低于阈值会构建失败。
+控制器测试只加载 MVC 切片（不加载 MyBatis）。JaCoCo 行覆盖率门禁为 **60%**（当前约 72%），低于阈值会构建失败。
 
 一条命令跑完后端测试 + 前端检查：
 
@@ -194,6 +194,9 @@ npm test
 | `OpenAiCompatibleClientTest` | 5 | 5xx 按 `LLM_MAX_RETRIES` 重试、默认 0 次不重试、4xx 去掉 `response_format` 重试一次、4xx 持续失败包装为 `LlmException`、缺 Key 不发请求 |
 | `ApiControllerTest` | 10 | 统一响应体、参数校验 422、JWT 缺 token / 坏 token 401、登录限流 429、CORS 预检、课程 / 图谱 / 路径生成接口（Service mock） |
 | `LoginRateLimiterTest` | 4 | 5 次失败后限流、成功重置、窗口过期、用户名大小写不敏感 |
+| `MasteryServiceTest` | 4 | 掌握度 map/get、缺失行插入、0/100 边界 |
+| `DiagnoseServiceTest` | 5 | AI 诊断成功、kpId 越界、模型异常降级、课程 404、历史记录 |
+| `DashboardServiceTest` | 4 | 掌握度 / 连续打卡 / 薄弱点聚合、计划任务、首课程回退、无用户 |
 | `OpenAiCompatibleClientLiveTest` | 1（默认跳过） | 设置 `LLM_API_KEY` 后真实调用模型，校验返回可解析 JSON |
 
 > 本机 JDK 23 已跑通；JDK 17 也已在 Gitee Go CI 上通过 `mvn test`（Spring Boot 3.2 最低要求 17）。
@@ -295,7 +298,7 @@ cd backend
 ### 6.5 持续集成（Gitee Go）
 
 仓库根目录 `.workflow/pathloom-ci.yml` 定义流水线：推送 `main` 时
-后端用 JDK 17 跑 `mvn test`（含 JaCoCo 40% 行覆盖门禁并生成报告），前端用 Node 20 跑
+后端用 JDK 17 跑 `mvn test`（含 JaCoCo 60% 行覆盖门禁并生成报告），前端用 Node 20 跑
 `npm ci`、`npm run typecheck`、`npm test`、`npm run build`。
 
 本地等价命令：
