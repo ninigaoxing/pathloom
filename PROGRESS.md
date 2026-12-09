@@ -26,7 +26,7 @@
 | 补充 | Docker 部署 | 已完成（已构建运行） | 容器版 e2e 10/10；安装与数据均在 D 盘 |
 | 补充 | 真实 MySQL 验证 | 已完成 | 密码 123456：init-db + 后端 + e2e 10/10 |
 | 补充 | 安全加固（CORS / 登录限流 / LICENSE） | 已完成 | CORS 可配置、5 次失败限流、MIT |
-| 补充 | JaCoCo + CI typecheck | 已完成 | 行覆盖 72%，门禁 60% |
+| 补充 | JaCoCo + CI typecheck | 已完成 | 行覆盖 83.4%，门禁 75% |
 | 补充 | 生产化加固 | 已完成 | Actuator 健康检查、Compose healthcheck、非 root、Nginx 安全头、覆盖率门禁 |
 | 补充 | 容器全链路去 root | 已完成 | 前端 unprivileged Nginx（101）、后端 999、MySQL 应用账号 |
 
@@ -473,3 +473,21 @@ CI 使用早期 JDK 17 会报 `invalid flag: -proc:full`。
 - 全量测试：`Tests run: 49, Failures: 0, Errors: 0, Skipped: 1`（48 通过 + 1 跳过）
 - 行覆盖：758 / 1053 = **72%**（此前 493 / 1053 = 46.8%）
 - JaCoCo 门禁从 40% 上调到 **60%**，`mvnw test` 输出 `All coverage checks have been met.`
+
+### 2026-12-09 覆盖率再提升（72% → 83.4%）与文档同步
+
+**新增测试（12 个）**：
+- `DataInitializerTest`（2）：首次启动创建 demo、播种计划与错题；已有数据时跳过
+- `RulePlannerTest`（3）：掌握度/难度排序、周任务分配、空知识点
+- `RuleDiagnoserTest`（3）：关键词命中、最低掌握度兜底、空列表
+- `JsonExtractorTest`（4）：纯 JSON、代码块包裹、非法输入、trim
+
+**结果**：
+- 全量：`Tests run: 61, Failures: 0, Errors: 0, Skipped: 1`（60 通过 + 1 跳过）
+- 行覆盖：878 / 1053 = **83.4%**（此前 72%）
+- JaCoCo 门禁从 60% 上调到 **75%**，`mvnw test` 通过
+
+**文档同步**：
+- README：测试清单补 4 个测试类，数字改为 61、门禁 75%、当前 83%
+- `docs/acceptance.md`：29 → 61 个测试
+- `docs/report.md` 7.7：补前端测试、容器化部署与 83.4% 覆盖率

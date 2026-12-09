@@ -421,10 +421,11 @@ Windows 11 + PowerShell 5.1 ｜ JDK 23.0.2（pom 兼容 17+）｜ Node 22.12 / n
 
 | 层次 | 命令 | 结果 |
 | --- | --- | --- |
-| 后端单元 / 控制器 | `cd backend; .\mvnw.cmd test` | 29 个用例全部通过（Service 21 + MVC 8），`EXIT=0` |
+| 后端单元 / 控制器 | `cd backend; .\mvnw.cmd test` | 61 个用例（60 通过 + 1 跳过），JaCoCo 行覆盖 **83.4%**（门禁 75%），`EXIT=0` |
 | 全链路接口 | `scripts\e2e-check.ps1` | 10 项 `[PASS]`，0 失败 |
 | 降级专项 | `scripts\llm-fallback-check.ps1` | 0.2s 回退，`source=RULE`，`ai_log=error/38ms` |
-| 前端静态检查 | `npm run typecheck` / `npm run build` | 均 `EXIT=0` |
+| 前端检查 | `npm run typecheck` / `npm test` / `npm run build` | 7 个组件测试通过，三命令均 `EXIT=0` |
+| 容器化部署 | `docker compose up -d --build` | MySQL / 后端 / 前端三容器 healthy，容器版 e2e 10/10 |
 
 > 测试数据：e2e 与降级验证在隔离的临时 MySQL 实例（`tmp/mysql-data`，8.0.29）上执行，
 > 不污染演示库；控制器测试使用 MVC 切片 + `@MockBean`，不连接数据库。
