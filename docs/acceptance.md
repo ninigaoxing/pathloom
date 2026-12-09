@@ -1,7 +1,7 @@
 # 知径 Pathloom · 验收清单
 
 > 用途：现场演示前的 5 分钟自检。全部勾选即可交付。
-> 当前状态（2026-12-09）：JDK 23.0.2 + MySQL 8.0.29 上实测通过 21 个单元测试与 10 项 e2e；
+> 当前状态（2026-12-09）：JDK 23.0.2 + MySQL 8.0.29 上实测通过 29 个单元/控制器测试与 10 项 e2e；
 > 服务默认不常驻，按下面步骤启动即可。
 
 ---
@@ -93,7 +93,7 @@ SELECT (SELECT COUNT(*) FROM course) AS 课程数,
 | --- | --- |
 | 可运行程序 | `frontend/`（Vue 3）、`backend/`（Spring Boot 3） |
 | 数据库 | `db/schema.sql`、`db/seed.sql` |
-| 一键脚本 | `scripts/init-db.ps1`、`start.ps1`、`e2e-check.ps1`、`llm-fallback-check.ps1` |
+| 一键脚本 | `scripts/init-db.ps1`、`start-mysql.ps1`、`start.ps1`、`e2e-check.ps1`、`llm-fallback-check.ps1` |
 | 课程报告 | `docs/report.md` |
 | 设计规范 | `docs/design-spec.md` |
 | 接口文档 | `docs/api.md` |

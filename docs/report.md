@@ -351,7 +351,7 @@ JWT（HS256，72 小时）由过滤器解析后写入 `ThreadLocal`，所有查�
 
 ### 7.1 测试环境
 
-Windows 11 + PowerShell ｜ JDK 17.0.20.1 ｜ Node 24.19.0 / npm 11.17 ｜ MySQL 8.0.46 ｜ Chrome / Edge 最新版
+Windows 11 + PowerShell 5.1 ｜ JDK 23.0.2（pom 兼容 17+）｜ Node 22.12 / npm 10.9 ｜ MySQL 8.0.29 ｜ Edge 最新版
 
 ### 7.2 功能用例
 
@@ -375,7 +375,7 @@ Windows 11 + PowerShell ｜ JDK 17.0.20.1 ｜ Node 24.19.0 / npm 11.17 ｜ MySQL
 | 场景 | 构造方式 | 系统行为 |
 | --- | --- | --- |
 | 未配置大模型 Key | 清空 `LLM_API_KEY` | 直接走规则引擎，`source=RULE`，页面提示来源，功能不缺失 |
-| 模型超时 | 设置不可达 `LLM_BASE_URL` | 25s 后降级，`ai_log.status=error`，用户得到可用计划 |
+| 模型超时 | 设置不可达 `LLM_BASE_URL` | 连接被拒绝时约 0.2s 内降级；网络超时最多等待 `LLM_TIMEOUT`（默认 25s），随后 `source=RULE`、`ai_log.status=error` |
 | 模型返回非 JSON | 手动构造响应 | `JsonExtractor` 解析失败 → 降级，`status=fallback` |
 | 模型返回越界 kpId | 构造不存在的 kpId | 业务校验拒绝 → 降级 |
 | 数据库未启动 | 停止 MySQL80 | 看板显示错误态与具体原因 + 重试按钮 |
@@ -398,7 +398,7 @@ Windows 11 + PowerShell ｜ JDK 17.0.20.1 ｜ Node 24.19.0 / npm 11.17 ｜ MySQL
 
 ### 7.6 实测记录（本机）
 
-环境：Windows 11 + JDK 17.0.20.1 + MySQL 8.0.46，后端以可执行 jar 方式启动（`java -jar`），
+环境（原始开发机）：Windows 11 + JDK 17.0.20.1 + MySQL 8.0.46，后端以可执行 jar 方式启动（`java -jar`），
 数据库为全新实例（仅由启动流程自动建表 + 初始化演示数据）。
 
 | 观测项 | 实测值 |
@@ -416,6 +416,18 @@ Windows 11 + PowerShell ｜ JDK 17.0.20.1 ｜ Node 24.19.0 / npm 11.17 ｜ MySQL
 
 > 说明：演示数据在测试后已重置为初始状态（3 周计划、41% 进度、1 条错题记录、`ai_log` 为空），
 > 便于现场从"干净状态"开始演示。
+
+### 7.7 自动化回归（2026-12-09）
+
+| 层次 | 命令 | 结果 |
+| --- | --- | --- |
+| 后端单元 / 控制器 | `cd backend; .\mvnw.cmd test` | 29 个用例全部通过（Service 21 + MVC 8），`EXIT=0` |
+| 全链路接口 | `scripts\e2e-check.ps1` | 10 项 `[PASS]`，0 失败 |
+| 降级专项 | `scripts\llm-fallback-check.ps1` | 0.2s 回退，`source=RULE`，`ai_log=error/38ms` |
+| 前端静态检查 | `npm run typecheck` / `npm run build` | 均 `EXIT=0` |
+
+> 测试数据：e2e 与降级验证在隔离的临时 MySQL 实例（`tmp/mysql-data`，8.0.29）上执行，
+> 不污染演示库；控制器测试使用 MVC 切片 + `@MockBean`，不连接数据库。
 
 ---
 
