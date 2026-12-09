@@ -18,6 +18,7 @@
 | 补充 | 数据脚本一致性核对 | 已完成 | `db` 与 `resources` 下的 schema/seed 字节一致（SHA-256 相同） |
 | 补充 | 测试/验收文档同步 | 已完成 | `report.md` 补 7.7 自动化回归；`acceptance.md` 更新为 29 个测试 |
 | 补充 | 一键检查 `check.ps1` + `.gitattributes` | 已完成 | 3/3 通过（29 测试 + typecheck + build） |
+| 补充 | 前端 Vitest 组件测试 | 已完成 | 4 个文件 / 7 个用例，`npm test` 全绿 |
 
 ## 任务记录
 
@@ -278,3 +279,21 @@ kpId 越界、`ai_log` 写入；让 `cd backend; .\mvnw.cmd test` 可独立验�
 
 **E2E 分支验证**：临时 MySQL 8.0.29 + 后端启动后执行 `check.ps1 -E2E` → 4 项全部 `[PASS]`
 （29 测试 / typecheck / build / e2e），`CHECK_EXIT=0`；验证后已停止服务，3306/8081/5173 已释放。
+
+### 2026-12-09 前端 Vitest 组件测试
+
+**目的**：补前端自动化测试，覆盖状态展示、指标卡、Toast 与登录页表单。
+
+**改动**：
+- `frontend/package.json`：新增 `test` / `test:watch`，devDependencies 增加 vitest、@vue/test-utils、jsdom
+- 新增 `frontend/vitest.config.ts`（jsdom 环境）
+- 新增 4 个测试文件：
+  - `stores/toast.test.ts`（2）：追加与 3.2s 自动移除、按 id 移除
+  - `components/StateView.test.ts`（2）：loading 骨架数量、error 文案与 action 事件
+  - `components/MetricCard.test.ts`（1）：名称 / 数值 / 单位 / 提示
+  - `views/LoginView.test.ts`（2）：空表单校验、演示账号登录并跳转看板
+- `scripts/check.ps1`：加入 `npm test` 步骤
+
+**验证**：
+- `npm test` → `Test Files 4 passed`、`Tests 7 passed`，`EXIT=0`
+- `npm run typecheck` → `EXIT=0`（测试文件也通过 vue-tsc）

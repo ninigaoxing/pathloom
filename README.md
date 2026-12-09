@@ -148,6 +148,15 @@ powershell -ExecutionPolicy Bypass -File scripts\check.ps1
 
 加 `-E2E` 会在后端已启动时再跑全链路自测；加 `-SkipFrontend` 只跑后端。
 
+前端组件测试（Vitest + jsdom）：
+
+```powershell
+cd frontend
+npm test
+```
+
+预期：`Test Files 4 passed`、`Tests 7 passed`。
+
 | 测试类 | 用例 | 覆盖点 |
 | --- | --- | --- |
 | `JwtUtilTest` | 3 | token 签发/解析闭环、篡改拒绝、短密钥启动校验 |

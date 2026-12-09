@@ -50,6 +50,17 @@ if ($summary) { Write-Host ("  " + $summary.Line.Trim()) -ForegroundColor DarkGr
 
 # 2) 前端
 if (-not $SkipFrontend) {
+    $vitestLog = Join-Path $tmp "check-vitest.log"
+    Invoke-Checked "前端组件测试" {
+        Push-Location $frontend
+        try {
+            cmd /c "npm test > `"$vitestLog`" 2>&1"
+        } finally { Pop-Location }
+    } $vitestLog | Out-Null
+    $testSummary = Select-String -Path $vitestLog -Pattern 'Tests\s+\d+ passed' -ErrorAction SilentlyContinue |
+        Select-Object -Last 1
+    if ($testSummary) { Write-Host ("  " + $testSummary.Line.Trim()) -ForegroundColor DarkGray }
+
     $typeLog = Join-Path $tmp "check-typecheck.log"
     Invoke-Checked "前端类型检查" {
         Push-Location $frontend
