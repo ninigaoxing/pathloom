@@ -15,6 +15,7 @@
 | 补充 | 降级脚本 `llm-fallback-check.ps1` 参数化 | 已完成 | 去掉旧机器硬编码；临时 MySQL 上真跑 `EXIT=0` |
 | 补充 | 一键启动（MySQL 自动检测/启动） | 已完成 | 新增 `start-mysql.ps1`；`start.ps1` 增加 `-CheckOnly` 与端口预检 |
 | 补充 | 控制器层 `@WebMvcTest` | 已完成 | 8 个用例；测试切片不加载 MyBatis/数据库 |
+| 补充 | 数据脚本一致性核对 | 已完成 | `db` 与 `resources` 下的 schema/seed 字节一致（SHA-256 相同） |
 
 ## 任务记录
 
@@ -236,3 +237,15 @@ kpId 越界、`ai_log` 写入；让 `cd backend; .\mvnw.cmd test` 可独立验�
 **验证**：
 - `-Dtest=ApiControllerTest` → 8 个用例全过
 - 全量 `.\mvnw.cmd test` → `EXIT=0`，`Tests run: 29, Failures: 0, Errors: 0, Skipped: 0`，`BUILD SUCCESS`
+
+### 2026-12-09 数据脚本一致性核对
+
+**目的**：确认 `db/schema.sql`、`db/seed.sql` 与后端启动自动执行的
+`backend/src/main/resources/schema.sql`、`data.sql` 没有分叉。
+
+**结果（SHA-256）**：
+- schema：`DEC56913…B0D1338`，两处哈希相同；大小 6962 字节
+- seed/data：`B1C06F25…2838458C`，两处哈希相同；大小 14655 字节
+
+**结论**：两套文件当前字节级一致，`init-db.ps1` 与后端自动初始化导入的是同一份数据。
+后续若修改种子数据，必须同时更新两处，否则会分叉。
