@@ -24,6 +24,9 @@ public class LlmProperties {
     /** 单次调用超时（秒） */
     private int timeoutSeconds = 25;
 
+    /** 瞬时失败（超时/5xx）的最大重试次数；0 表示不重试，保持默认行为 */
+    private int maxRetries = 0;
+
     public boolean usable() {
         return enabled && apiKey != null && !apiKey.isBlank();
     }

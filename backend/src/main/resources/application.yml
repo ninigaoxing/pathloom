@@ -50,6 +50,7 @@ pathloom:
     api-key: ${LLM_API_KEY:}
     model: ${LLM_MODEL:deepseek-chat}
     timeout-seconds: ${LLM_TIMEOUT:25}
+    max-retries: ${LLM_MAX_RETRIES:0}
 
 springdoc:
   swagger-ui:

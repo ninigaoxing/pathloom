@@ -49,18 +49,57 @@ public class OpenAiCompatibleClient implements LlmClient {
         }
         Map<String, Object> payload = basePayload(systemPrompt, userPrompt);
         payload.put("response_format", Map.of("type", "json_object"));
-        try {
-            return call(payload);
-        } catch (RestClientResponseException e) {
-            int status = e.getStatusCode().value();
-            if (status >= 400 && status < 500) {
-                log.warn("模型拒绝 json_object 模式(status={})，去掉该参数重试一次", status);
-                payload.remove("response_format");
+
+        int maxRetries = Math.max(0, Math.min(5, props.getMaxRetries()));
+        int retriesUsed = 0;
+        boolean jsonModeFallbackUsed = false;
+        while (true) {
+            try {
                 return call(payload);
+            } catch (RestClientResponseException e) {
+                int status = e.getStatusCode().value();
+                if (status >= 400 && status < 500) {
+                    if (!jsonModeFallbackUsed) {
+                        // 兼容服务不认 response_format：去掉后重试一次，这次不占重试次数
+                        jsonModeFallbackUsed = true;
+                        log.warn("模型拒绝 json_object 模式(status={})，去掉该参数重试一次", status);
+                        payload.remove("response_format");
+                        continue;
+                    }
+                    throw new LlmException("模型服务返回 " + status, e);
+                }
+                if (!canRetry(retriesUsed, maxRetries, "status=" + status)) {
+                    throw new LlmException("模型服务返回 " + status, e);
+                }
+                retriesUsed++;
+                backoff(retriesUsed);
+            } catch (ResourceAccessException e) {
+                if (!canRetry(retriesUsed, maxRetries, e.getMessage())) {
+                    throw new LlmException("模型服务超时或不可达", e);
+                }
+                retriesUsed++;
+                backoff(retriesUsed);
             }
-            throw new LlmException("模型服务返回 " + status, e);
-        } catch (ResourceAccessException e) {
-            throw new LlmException("模型服务超时或不可达", e);
+        }
+    }
+
+    /**
+     * 重试只针对瞬时失败（超时/5xx）；4xx 立即失败，交给上层降级。
+     */
+    private boolean canRetry(int retriesUsed, int maxRetries, String reason) {
+        if (retriesUsed >= maxRetries) {
+            return false;
+        }
+        log.warn("模型调用失败({})，准备第 {}/{} 次重试", reason, retriesUsed + 1, maxRetries);
+        return true;
+    }
+
+    private void backoff(int retry) {
+        try {
+            Thread.sleep(200L * Math.min(3, retry));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new LlmException("模型调用被中断", e);
         }
     }
 

@@ -9,8 +9,9 @@
 | --- | --- | --- | --- |
 | P1 | 清理仓库（课程材料 / README 目录名） | 已完成 | 见下方任务记录 |
 | P1 | 补 JUnit 测试（≥10） | 已完成 | 5 个测试类、16 个用例，`mvnw test` 退出码 0 |
-| P2 | README「测试 / 验收」章节 | 已完成 | 新增「六、测试与验收」：16 项单测、10 项 e2e 覆盖点、3 种降级验证方法、演示账号 |
-| P3 | 演示录屏 / `LLM_MAX_RETRIES` 参数化 | 未开始（可选） | |
+| P2 | README「测试 / 验收」章节 | 已完成 | 新增「六、测试与验收」：21 项单测、10 项 e2e 覆盖点、3 种降级验证方法、演示账号 |
+| P3 | `LLM_MAX_RETRIES` 参数化 | 已完成 | 默认 0 保持旧行为；顺带修复 4xx 重试后异常未包装、导致不降级的缺陷 |
+| P3 | 2 分钟演示录屏 / GIF | 无法进行 | 本机无 MySQL 服务，前后端起不来；等环境恢复后再做 |
 
 ## 任务记录
 
@@ -85,3 +86,26 @@ kpId 越界、`ai_log` 写入；让 `cd backend; .\mvnw.cmd test` 可独立验�
 **遗留**：
 - `scripts/llm-fallback-check.ps1` 的 `-Root` 默认值仍是旧机器路径（`C:\Users\ASUS\Desktop\campus-learning-ai`）、
   `-DbPassword` 默认 123456，且会强制结束所有 java 进程。README 已注明用参数覆盖；后续可单独参数化。
+
+### 2026-12-09 P3 LLM_MAX_RETRIES 参数化（含 4xx 异常包装修复）
+
+**目的**：让模型瞬时失败（超时/5xx）可配置重试，同时保持默认行为不变。
+
+**发现并修复的缺陷**：原 `OpenAiCompatibleClient` 遇到 4xx 会去掉 `response_format` 再调一次，
+但第二次失败抛的是 `RestClientResponseException`，而 `PlanService` 只捕获 `LlmException`。
+后果：Key 无效 / 额度不足（401/402/429）时**不会降级、不写 `ai_log`，接口直接 500**，
+与 README 宣称的降级语义不符。
+
+**改动**：
+- `LlmProperties` 新增 `maxRetries`（默认 0）；`application.yml` 映射 `LLM_MAX_RETRIES`
+- `OpenAiCompatibleClient.chatJson` 改为循环：5xx/超时按 `maxRetries`（钳制 0-5）重试，
+  退避 `200ms × 次数`（最多 600ms）；4xx 只做一次「去掉 `response_format`」的重试（不占重试次数），
+  之后统一包装为 `LlmException` 交给降级逻辑
+- 新增 `OpenAiCompatibleClientTest`（5 个用例，用 JDK 自带 `HttpServer` 模拟上游，不依赖外网）
+- README 环境变量表新增 `LLM_MAX_RETRIES`
+
+**验证**：
+- `cd backend; .\mvnw.cmd test` → `EXIT=0`，`Tests run: 21, Failures: 0, Errors: 0, Skipped: 0`
+- 新增用例：5xx 重试到上限、默认 0 不重试、4xx 去掉 `response_format` 后成功、4xx 持续失败包装为 `LlmException`、缺 Key 不发请求
+
+**未验证**：没有调用真实 DeepSeek 接口（本机无 Key、无 MySQL），重试与 4xx 行为由本地 HTTP 服务模拟。
