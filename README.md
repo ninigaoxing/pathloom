@@ -169,7 +169,7 @@ npm test
 | `ApiControllerTest` | 8 | 统一响应体、参数校验 422、JWT 缺 token / 坏 token 401、课程 / 图谱 / 路径生成接口（Service mock） |
 | `OpenAiCompatibleClientLiveTest` | 1（默认跳过） | 设置 `LLM_API_KEY` 后真实调用模型，校验返回可解析 JSON |
 
-> 本机 JDK 23 已跑通；JDK 17 为项目最低要求（Spring Boot 3.2 支持 17+）。
+> 本机 JDK 23 已跑通；JDK 17 也已在 Gitee Go CI 上通过 `mvn test`（Spring Boot 3.2 最低要求 17）。
 > `backend/pom.xml` 已固定 `lombok 1.18.36`，并通过 `annotationProcessorPaths` 显式声明处理器，
 > JDK 17 与 23 都无需 `-proc:full`；`mockito 5.23.0` 用于兼容 JDK 23。
 
@@ -273,8 +273,8 @@ cd backend
 powershell -ExecutionPolicy Bypass -File scripts\check.ps1
 ```
 
-> 说明：Gitee Go 需要先在仓库「服务 → Gitee Go」中开启并创建流水线；本地只能校验 YAML 语法，
-> 无法模拟云端执行。该配置尚未在 Gitee Go 上实际运行过。
+> 已在本仓库 Gitee Go 上跑通（2026-12-09）：`#1`、`#2` 两次构建均成功，
+> 后端 JDK 17 的 `mvn test` 与前端 Node 20 的 `npm ci / test / build` 全绿。
 
 ---
 

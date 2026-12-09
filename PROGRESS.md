@@ -20,7 +20,7 @@
 | 补充 | 一键检查 `check.ps1` + `.gitattributes` | 已完成 | 3/3 通过（29 测试 + typecheck + build） |
 | 补充 | 前端 Vitest 组件测试 | 已完成 | 4 个文件 / 7 个用例，`npm test` 全绿 |
 | 补充 | 构建可移植性 + 真实 LLM 门控测试 | 已完成 | 移除 `-proc:full`；默认 29 通过 + 1 跳过 |
-| 补充 | Gitee Go CI | 已完成（未云端执行） | `.workflow/pathloom-ci.yml`，YAML 已校验 |
+| 补充 | Gitee Go CI | 已完成（已跑通） | `.workflow/pathloom-ci.yml`；`#1`/`#2` 构建全绿 |
 
 ## 任务记录
 
@@ -326,7 +326,9 @@ CI 使用早期 JDK 17 会报 `invalid flag: -proc:full`。
 
 **验证**：
 - Python PyYAML 解析通过（`name=pathloom-ci`，两个 stage：backend / frontend）
-- **未在 Gitee Go 上执行**：需要仓库先开启 Gitee Go；本地无法模拟云端，README 已注明。
+- 2026-12-09 在 Gitee Go 实际运行：`#1`（Webhook 触发）与 `#2`（手动触发）两次构建均成功，
+  「后端测试」「前端测试与构建」两个阶段全绿；后端跑在 JDK 17，前端跑在 Node 20。
+- 这同时验证了 `annotationProcessorPaths` 在 JDK 17 下可用（此前只在本机 JDK 23 验证过）。
 
-**风险**：`build@maven` / `build@nodejs` 的字段依据 Gitee Go 官方文档与公开示例编写；
-若平台版本对 `mavenVersion` / `nodeVersion` 取值有限制，需要在控制台调整后再跑。
+**踩过的坑**：新版 Gitee Go 的 `stage` 是标识字符串，`steps` 必须与 `stage` 同级；
+触发器分支用 `precise`/`prefix` 而不是 `include`（`include` 是正则匹配）。
