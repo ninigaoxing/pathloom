@@ -1,5 +1,6 @@
 package com.pathloom.controller;
 
+import com.pathloom.common.LoginRateLimiter;
 import com.pathloom.common.Result;
 import com.pathloom.dto.AuthDtos;
 import com.pathloom.service.AuthService;
@@ -14,9 +15,11 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final AuthService authService;
+    private final LoginRateLimiter loginRateLimiter;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, LoginRateLimiter loginRateLimiter) {
         this.authService = authService;
+        this.loginRateLimiter = loginRateLimiter;
     }
 
     @Operation(summary = "注册")
@@ -28,7 +31,15 @@ public class AuthController {
     @Operation(summary = "登录")
     @PostMapping("/login")
     public Result<AuthDtos.LoginResp> login(@Valid @RequestBody AuthDtos.LoginReq req) {
-        return Result.ok(authService.login(req));
+        loginRateLimiter.check(req.username());
+        try {
+            AuthDtos.LoginResp resp = authService.login(req);
+            loginRateLimiter.reset(req.username());
+            return Result.ok(resp);
+        } catch (RuntimeException e) {
+            loginRateLimiter.recordFailure(req.username());
+            throw e;
+        }
     }
 
     @Operation(summary = "当前用户")

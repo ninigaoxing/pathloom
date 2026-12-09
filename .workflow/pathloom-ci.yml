@@ -22,6 +22,7 @@ stages:
         mavenPomFile: backend/pom.xml
         commands:
           - mvn -B -f backend/pom.xml test
+          - ls backend/target/site/jacoco/index.html
 
   - stage: frontend
     displayName: 前端测试与构建
@@ -34,5 +35,6 @@ stages:
         nodeVersion: 20.19.0
         commands:
           - npm --prefix frontend ci
+          - npm --prefix frontend run typecheck
           - npm --prefix frontend test
           - npm --prefix frontend run build

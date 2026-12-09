@@ -1,6 +1,7 @@
 package com.pathloom.webtest;
 
 import com.pathloom.common.JwtUtil;
+import com.pathloom.common.LoginRateLimiter;
 import com.pathloom.dto.AuthDtos;
 import com.pathloom.dto.GraphDtos;
 import com.pathloom.dto.PlanDtos;
@@ -23,9 +24,12 @@ import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -53,6 +57,8 @@ class ApiControllerTest {
     private PlanService planService;
     @MockBean
     private JwtUtil jwtUtil;
+    @MockBean
+    private LoginRateLimiter loginRateLimiter;
 
     private MockHttpServletRequestBuilder withToken(MockHttpServletRequestBuilder request) {
         return request.header("Authorization", BEARER);
@@ -83,6 +89,27 @@ class ApiControllerTest {
                         .content("{\"username\":\"\",\"password\":\"123456\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(422));
+    }
+
+    @Test
+    void loginReturns429WhenRateLimited() throws Exception {
+        doThrow(new com.pathloom.common.BizException(429, "登录尝试过于频繁，请 5 分钟后再试"))
+                .when(loginRateLimiter).check("demo");
+
+        mvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"demo\",\"password\":\"123456\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(429));
+    }
+
+    @Test
+    void corsPreflightAllowsLocalFrontend() throws Exception {
+        mvc.perform(options("/api/courses")
+                        .header("Origin", "http://localhost:5173")
+                        .header("Access-Control-Request-Method", "GET"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
     }
 
     @Test

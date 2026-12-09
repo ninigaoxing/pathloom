@@ -23,6 +23,8 @@
 | 补充 | Gitee Go CI | 已完成（已跑通） | `.workflow/pathloom-ci.yml`；`#1`/`#2` 构建全绿 |
 | 补充 | Docker 部署 | 已完成（未本机构建） | compose + 前后端 Dockerfile + Nginx；YAML 已校验 |
 | 补充 | 真实 MySQL 验证 | 已完成 | 密码 123456：init-db + 后端 + e2e 10/10 |
+| 补充 | 安全加固（CORS / 登录限流 / LICENSE） | 已完成 | CORS 可配置、5 次失败限流、MIT |
+| 补充 | JaCoCo + CI typecheck | 已完成 | 行覆盖 46.8%，报告已生成 |
 
 ## 任务记录
 
@@ -378,3 +380,28 @@ CI 使用早期 JDK 17 会报 `invalid flag: -proc:full`。
 - `JwtUtil` 错误信息明确指向 `JWT_SECRET`
 - `start.ps1` 新增 `-JwtSecret`，未设置时自动生成临时密钥
 - `llm-fallback-check.ps1` 启动 jar 前自动生成 `JWT_SECRET`，避免直接启动失败
+
+### 2026-12-09 安全加固、JaCoCo 与 CI 增强
+
+**安全**：
+- `WebConfig` 的 CORS 来源改为 `${CORS_ALLOWED_ORIGINS:*}` 可配置；compose 与 `.env.example` 同步
+- 新增 `LoginRateLimiter`：同一用户名 5 分钟内最多 5 次失败，成功清零；`AuthController` 接入，超限返回 429
+- 新增 MIT `LICENSE`（Li Jiaxiang, 2026）
+
+**测试**：
+- 新增 `LoginRateLimiterTest`（4 个）；`ApiControllerTest` 增加限流 429 与 CORS 预检（共 10 个）
+- 全量：`Tests run: 36, Failures: 0, Errors: 0, Skipped: 1`（35 通过 + 1 跳过）
+
+**运行时验证（真实后端 + 真实 MySQL）**：
+- 同一用户名连续 5 次错误密码 → `401, 401, 401, 401, 401`
+- 第 6 次 → `429`（登录尝试过于频繁）
+- 同时 `demo` 正常登录仍为 `code=0`，说明限流按用户名隔离
+
+**覆盖率**：
+- JaCoCo 0.8.13 接入 `mvn test`，生成 `backend/target/site/jacoco/index.html`
+- 行覆盖：493 / 1053（46.8%）；未设阈值，仅生成报告
+
+**CI**：
+- 后端命令后追加 `ls backend/target/site/jacoco/index.html`，确保报告生成
+- 前端命令增加 `npm run typecheck`
+- 推送后会触发新一轮 Gitee Go 构建（结果待确认）
