@@ -128,7 +128,7 @@ powershell -ExecutionPolicy Bypass -File scripts\llm-fallback-check.ps1
 ## 六、目录结构
 
 ```
-campus-learning-ai/
+Pathloom/
 ├── backend/            Spring Boot 服务（mvnw 自带）
 ├── frontend/           Vue 3 前端
 ├── db/                 建表与种子数据
