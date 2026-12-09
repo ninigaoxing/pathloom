@@ -492,3 +492,13 @@ CI 使用早期 JDK 17 会报 `invalid flag: -proc:full`。
 - README：测试清单补 4 个测试类，数字改为 61、门禁 75%、当前 83%
 - `docs/acceptance.md`：29 → 61 个测试
 - `docs/report.md` 7.7：补前端测试、容器化部署与 83.4% 覆盖率
+
+### 2026-12-09 清理临时产物
+
+- 删除 `tmp/docker-setup`（577 MB 安装器）、`tmp/mysql-data`（189 MB 隔离库）、
+  `tmp` 下日志/截图/临时脚本、`backend/target`（38 MB）、`frontend/dist`
+- 保留 `tmp/record-demo.py`（真实 AI 演示录制脚本）
+- `docker builder prune` 清理 **1.626 GB** 构建缓存（WSL 虚拟盘未自动收缩，
+  主机可见空间增加约 0.8 GB；缓存从 2.27 GB 降到 646 MB）
+- 清理本会话 `%TEMP%` 下的 dsh-spill / pathloom 日志
+- 未动运行中的镜像、容器、MySQL 数据卷，三个容器仍 healthy
