@@ -104,6 +104,9 @@ docker compose up --build
 - 后端：http://localhost:8081
 - 数据在 `mysql-data` volume；`docker compose down -v` 会清空数据库
 
+容器已配置健康检查与 `restart: unless-stopped`：MySQL healthy → 后端 healthy → 前端启动；
+后端以非 root 用户 `pathloom`（uid 999）运行，Nginx 附带基础安全响应头。
+
 > 本机实测（2026-12-09）：`docker compose up -d --build` 成功，
 > 容器版 `e2e-check.ps1` **10/10 PASS**，前端 5173 返回 200，MySQL 容器 healthy。
 
@@ -161,7 +164,7 @@ cd backend
 
 预期：`Tests run: 36, Failures: 0, Errors: 0, Skipped: 1`（35 个通过 + 1 个真实 LLM 测试按环境变量跳过），
 `BUILD SUCCESS`。测试基于 JUnit 5 + Mockito，不连 MySQL、不会改动演示数据；
-控制器测试只加载 MVC 切片（不加载 MyBatis）。
+控制器测试只加载 MVC 切片（不加载 MyBatis）。JaCoCo 行覆盖率门禁为 **40%**，低于阈值会构建失败。
 
 一条命令跑完后端测试 + 前端检查：
 
@@ -291,7 +294,7 @@ cd backend
 ### 6.5 持续集成（Gitee Go）
 
 仓库根目录 `.workflow/pathloom-ci.yml` 定义流水线：推送 `main` 时
-后端用 JDK 17 跑 `mvn test` 并生成 JaCoCo 覆盖率报告，前端用 Node 20 跑
+后端用 JDK 17 跑 `mvn test`（含 JaCoCo 40% 行覆盖门禁并生成报告），前端用 Node 20 跑
 `npm ci`、`npm run typecheck`、`npm test`、`npm run build`。
 
 本地等价命令：
@@ -309,6 +312,9 @@ powershell -ExecutionPolicy Bypass -File scripts\check.ps1
 - `CORS_ALLOWED_ORIGINS` 可配置允许来源（默认 `*`，生产建议填具体前端域名，逗号分隔）；
 - 登录失败限流：同一用户名 5 分钟内最多 5 次失败，超出返回 `code=429`
   （实测：5 次 `401` 后第 6 次 `429`，其它用户名不受影响）；
+- 后端容器以非 root（uid 999）运行；Nginx 添加 `X-Content-Type-Options`、`X-Frame-Options`、
+  `Referrer-Policy`、`Permissions-Policy`；
+- 健康检查：`/actuator/health`（仅暴露 health），Docker Compose 按健康状态编排启动；
 - 许可证：MIT，见 [LICENSE](LICENSE)。
 
 ---

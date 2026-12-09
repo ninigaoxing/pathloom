@@ -27,6 +27,7 @@
 | 补充 | 真实 MySQL 验证 | 已完成 | 密码 123456：init-db + 后端 + e2e 10/10 |
 | 补充 | 安全加固（CORS / 登录限流 / LICENSE） | 已完成 | CORS 可配置、5 次失败限流、MIT |
 | 补充 | JaCoCo + CI typecheck | 已完成 | 行覆盖 46.8%，报告已生成 |
+| 补充 | 生产化加固 | 已完成 | Actuator 健康检查、Compose healthcheck、非 root、Nginx 安全头、覆盖率门禁 40% |
 
 ## 任务记录
 
@@ -426,3 +427,21 @@ CI 使用早期 JDK 17 会报 `invalid flag: -proc:full`。
 - 后端命令后追加 `ls backend/target/site/jacoco/index.html`，确保报告生成
 - 前端命令增加 `npm run typecheck`
 - 推送后会触发新一轮 Gitee Go 构建（结果待确认）
+
+### 2026-12-09 生产化加固（健康检查 / 非 root / 安全头 / 覆盖率门禁）
+
+**改动**：
+- 后端引入 `spring-boot-starter-actuator`，只暴露 `/actuator/health`（不显示详情）
+- Compose：mysql / backend / frontend 全部 `restart: unless-stopped`；
+  backend 用 `curl /actuator/health` 健康检查；frontend 等 backend healthy 后再启动
+- 后端 Dockerfile 增加 `curl`，创建非 root 用户 `pathloom`（uid 999）并 `USER pathloom`
+- Nginx 增加 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`
+- JaCoCo `check` 绑定到 `test` 阶段，行覆盖低于 40% 直接失败；CI 的 `mvn test` 会执行该门禁
+
+**验证（真实执行）**：
+- `docker compose ps`：mysql / backend / frontend 均 `(healthy)`
+- `docker exec pathloom-backend-1 id` → `uid=999(pathloom)`
+- `/actuator/health` → `{"status":"UP"}`
+- 5173 响应头包含四项安全头
+- 容器版 e2e → **10/10 PASS**
+- `mvnw test` → 36 个（35 通过 + 1 跳过），JaCoCo 输出 `All coverage checks have been met.`
