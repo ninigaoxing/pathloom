@@ -11,7 +11,7 @@
 | P1 | 补 JUnit 测试（≥10） | 已完成 | 7 个测试类、29 个用例，`mvnw test` 退出码 0 |
 | P2 | README「测试 / 验收」章节 | 已完成 | 新增「六、测试与验收」：21 项单测、10 项 e2e 覆盖点、3 种降级验证方法、演示账号 |
 | P3 | `LLM_MAX_RETRIES` 参数化 | 已完成 | 默认 0 保持旧行为；顺带修复 4xx 重试后异常未包装、导致不降级的缺陷 |
-| P3 | 2 分钟演示录屏 / GIF | 已完成 | 67 秒 MP4 + 32 秒 GIF（`output/`），Playwright + Edge 录制 |
+| P3 | 演示录屏 / GIF | 已完成 | 79 秒 MP4 + 46 秒 GIF，真实 AI 生成路径与诊断 |
 | 补充 | 降级脚本 `llm-fallback-check.ps1` 参数化 | 已完成 | 去掉旧机器硬编码；临时 MySQL 上真跑 `EXIT=0` |
 | 补充 | 一键启动（MySQL 自动检测/启动） | 已完成 | 新增 `start-mysql.ps1`；`start.ps1` 增加 `-CheckOnly` 与端口预检 |
 | 补充 | 控制器层 `@WebMvcTest` | 已完成 | 8 个用例；测试切片不加载 MyBatis/数据库 |
@@ -337,3 +337,20 @@ CI 使用早期 JDK 17 会报 `invalid flag: -proc:full`。
 
 **踩过的坑**：新版 Gitee Go 的 `stage` 是标识字符串，`steps` 必须与 `stage` 同级；
 触发器分支用 `precise`/`prefix` 而不是 `include`（`include` 是正则匹配）。
+
+### 2026-12-09 演示素材更新（真实 AI 版）
+
+**目的**：把 README 里的演示从“规则引擎”换成真实 DeepSeek 生成。
+
+**过程**：
+- 临时 MySQL + 后端接真实 Key 启动，重置演示库后录制。
+- 第一次录制时路径页目标输入框为空，点「重新生成」实际未触发生成（数据库只有 seed 的 RULE 计划）；
+  修正脚本先填入目标再点击，重新录制。
+- 第二次结果：路径 `source=AI`（5.2s），诊断 `source=AI`（1.5s），`ai_log` 两条 `success`。
+
+**产物**：
+- `output/Pathloom-demo.mp4`：79 秒完整流程，1.73 MB
+- `output/Pathloom-demo.gif`：46 秒高光，760px / 6fps，6.87 MB
+- 原始 webm 与 demo-raw 已删除（保留在 .gitignore 规则内）
+
+**说明**：Key 由用户临时提供，未写入仓库；演示数据来自隔离的 `tmp/mysql-data`，不影响原库。

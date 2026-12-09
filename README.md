@@ -7,8 +7,8 @@
 
 ![Pathloom 演示：登录 → 看板 → 图谱 → 路径 → 诊断](output/Pathloom-demo.gif)
 
-> GIF 为 32 秒高光（7fps / 800px）；完整 67 秒录屏见 [`output/Pathloom-demo.mp4`](output/Pathloom-demo.mp4)，
-> 覆盖登录、看板、图谱缩放、路径重生成、错题诊断与设计规范。
+> GIF 为 46 秒高光（6fps / 760px）；完整 79 秒录屏见 [`output/Pathloom-demo.mp4`](output/Pathloom-demo.mp4)，
+> 覆盖登录、看板、图谱缩放、路径重生成、错题诊断与设计规范，路径与诊断均由真实 DeepSeek 生成。
 
 ---
 
