@@ -137,8 +137,9 @@ cd backend
 .\mvnw.cmd test
 ```
 
-预期：`Tests run: 29, Failures: 0, Errors: 0`，`BUILD SUCCESS`。测试基于 JUnit 5 + Mockito，
-不连 MySQL、不会改动演示数据；控制器测试只加载 MVC 切片（不加载 MyBatis）。
+预期：`Tests run: 30, Failures: 0, Errors: 0, Skipped: 1`（29 个通过 + 1 个真实 LLM 测试按环境变量跳过），
+`BUILD SUCCESS`。测试基于 JUnit 5 + Mockito，不连 MySQL、不会改动演示数据；
+控制器测试只加载 MVC 切片（不加载 MyBatis）。
 
 一条命令跑完后端测试 + 前端检查：
 
@@ -166,10 +167,11 @@ npm test
 | `PlanServiceTest` | 4 | LLM 正常返回 → AI 计划 + `ai_log=success`；LLM 异常 → 规则兜底 + `error`；kpId 越界 → 规则兜底 + `fallback`；课程不存在 404 |
 | `OpenAiCompatibleClientTest` | 5 | 5xx 按 `LLM_MAX_RETRIES` 重试、默认 0 次不重试、4xx 去掉 `response_format` 重试一次、4xx 持续失败包装为 `LlmException`、缺 Key 不发请求 |
 | `ApiControllerTest` | 8 | 统一响应体、参数校验 422、JWT 缺 token / 坏 token 401、课程 / 图谱 / 路径生成接口（Service mock） |
+| `OpenAiCompatibleClientLiveTest` | 1（默认跳过） | 设置 `LLM_API_KEY` 后真实调用模型，校验返回可解析 JSON |
 
 > 本机 JDK 23 已跑通；JDK 17 为项目最低要求（Spring Boot 3.2 支持 17+）。
-> `backend/pom.xml` 已固定 `lombok 1.18.36`、`-proc:full`、`mockito 5.23.0`，
-> 用于兼容 JDK 23 的注解处理与 mock。
+> `backend/pom.xml` 已固定 `lombok 1.18.36`，并通过 `annotationProcessorPaths` 显式声明处理器，
+> JDK 17 与 23 都无需 `-proc:full`；`mockito 5.23.0` 用于兼容 JDK 23。
 
 ### 6.2 全链路自测（需后端 + MySQL 已启动）
 
@@ -244,11 +246,35 @@ powershell -ExecutionPolicy Bypass -File scripts\llm-fallback-check.ps1 -DbPassw
 MySQL 客户端会从 PATH 或常见安装路径自动查找（也可用 `-MySqlPath` 指定）。
 本机实测（2026-12-09）：自动打包 → 0.2 秒回退 `RULE` → `ai_log` 新增 `error / 38ms`，脚本退出码 0。
 
+**方法 D：真实模型连通性测试（需 Key）**
+
+```powershell
+$env:LLM_API_KEY="sk-..."
+cd backend
+.\mvnw.cmd "-Dtest=OpenAiCompatibleClientLiveTest" test
+```
+
+未设置 `LLM_API_KEY` 时该测试会自动跳过；设置后真实调用一次模型，校验返回是否包含可解析 JSON。
+
 ### 6.4 演示账号
 
 | 账号 | 密码 | 说明 |
 | --- | --- | --- |
 | `demo` | `123456` | 首次启动自动创建，自带 3 周计划、已完成任务、错题记录与掌握度基线 |
+
+### 6.5 持续集成（Gitee Go）
+
+仓库根目录 `.workflow/pathloom-ci.yml` 定义流水线：推送 `main` 时
+后端用 JDK 17 跑 `mvn test`，前端用 Node 20 跑 `npm ci`、`npm test`、`npm run build`。
+
+本地等价命令：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\check.ps1
+```
+
+> 说明：Gitee Go 需要先在仓库「服务 → Gitee Go」中开启并创建流水线；本地只能校验 YAML 语法，
+> 无法模拟云端执行。该配置尚未在 Gitee Go 上实际运行过。
 
 ---
 
@@ -260,7 +286,8 @@ Pathloom/
 ├── frontend/           Vue 3 前端
 ├── db/                 建表与种子数据
 ├── docs/               课程报告、设计规范、接口文档、A3 展板
-├── scripts/            建库与一键启动脚本
+├── scripts/            建库、启动与自测脚本
+├── .workflow/          Gitee Go 流水线配置
 └── PROGRESS.md         任务进度记录（每完成一项更新）
 ```
 

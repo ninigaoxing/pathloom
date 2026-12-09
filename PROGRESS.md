@@ -19,6 +19,8 @@
 | 补充 | 测试/验收文档同步 | 已完成 | `report.md` 补 7.7 自动化回归；`acceptance.md` 更新为 29 个测试 |
 | 补充 | 一键检查 `check.ps1` + `.gitattributes` | 已完成 | 3/3 通过（29 测试 + typecheck + build） |
 | 补充 | 前端 Vitest 组件测试 | 已完成 | 4 个文件 / 7 个用例，`npm test` 全绿 |
+| 补充 | 构建可移植性 + 真实 LLM 门控测试 | 已完成 | 移除 `-proc:full`；默认 29 通过 + 1 跳过 |
+| 补充 | Gitee Go CI | 已完成（未云端执行） | `.workflow/pathloom-ci.yml`，YAML 已校验 |
 
 ## 任务记录
 
@@ -297,3 +299,34 @@ kpId 越界、`ai_log` 写入；让 `cd backend; .\mvnw.cmd test` 可独立验�
 **验证**：
 - `npm test` → `Test Files 4 passed`、`Tests 7 passed`，`EXIT=0`
 - `npm run typecheck` → `EXIT=0`（测试文件也通过 vue-tsc）
+
+### 2026-12-09 构建可移植性与真实 LLM 门控测试
+
+**背景**：`-proc:full` 只在部分 JDK 补丁版本可用（JDK 17.0.11+ / 11.0.23+ / 23），
+CI 使用早期 JDK 17 会报 `invalid flag: -proc:full`。
+
+**改动**：
+- `backend/pom.xml`：移除 `-proc:full`，改为 `annotationProcessorPaths` 显式声明 Lombok 处理器，
+  JDK 17 与 23 都不再依赖该参数。
+- 新增 `backend/src/test/java/com/pathloom/llm/OpenAiCompatibleClientLiveTest.java`，
+  用 `@EnabledIfEnvironmentVariable(named = "LLM_API_KEY", matches = ".+")` 门控；
+  设置 Key 后真实调用一次模型，校验返回包含可解析 JSON。
+
+**验证**：
+- `.\mvnw.cmd clean test` → 29 个用例全绿，`EXIT=0`
+- 默认 `.\mvnw.cmd test` → `Tests run: 30, Failures: 0, Errors: 0, Skipped: 1`（29 通过 + 1 跳过）
+- **未设置 Key，未真实调用 DeepSeek**；设置 `LLM_API_KEY` 后可按 README 6.3 方法 D 执行。
+
+### 2026-12-09 Gitee Go CI 配置
+
+**改动**：新增 `.workflow/pathloom-ci.yml`：
+- push `main` 触发
+- 后端阶段：`build@maven`，JDK 17，`mvn -B -f backend/pom.xml test`
+- 前端阶段：`build@nodejs`，Node 20，`npm --prefix frontend ci` / `test` / `run build`
+
+**验证**：
+- Python PyYAML 解析通过（`name=pathloom-ci`，两个 stage：backend / frontend）
+- **未在 Gitee Go 上执行**：需要仓库先开启 Gitee Go；本地无法模拟云端，README 已注明。
+
+**风险**：`build@maven` / `build@nodejs` 的字段依据 Gitee Go 官方文档与公开示例编写；
+若平台版本对 `mavenVersion` / `nodeVersion` 取值有限制，需要在控制台调整后再跑。

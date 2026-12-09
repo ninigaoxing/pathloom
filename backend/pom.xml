@@ -118,10 +118,14 @@
                 <configuration>
                     <parameters>true</parameters>
                     <encoding>UTF-8</encoding>
-                    <!-- JDK 23 默认不自动执行注解处理器，需显式开启，否则 Lombok 不生成 getter/setter -->
-                    <compilerArgs>
-                        <arg>-proc:full</arg>
-                    </compilerArgs>
+                    <!-- 显式声明 Lombok 处理器：JDK 23 默认关闭注解处理，JDK 17 也无需依赖 -proc:full 补丁 -->
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>${lombok.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
                 </configuration>
             </plugin>
         </plugins>
