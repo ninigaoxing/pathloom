@@ -10,20 +10,50 @@
 > GIF 为 46 秒高光（6fps / 760px）；完整 79 秒录屏见 [`output/Pathloom-demo.mp4`](output/Pathloom-demo.mp4)，
 > 覆盖登录、看板、图谱缩放、路径重生成、错题诊断与设计规范，路径与诊断均由真实 DeepSeek 生成。
 
+## 为什么值得看
+
+- **完整全栈闭环**：Vue 3 + Spring Boot 3 + MySQL，登录、知识图谱、路径生成、打卡、错题诊断全链路可运行。
+- **LLM 双引擎**：OpenAI 兼容接口 + 规则引擎自动降级；超时、额度不足、非 JSON、`kpId` 越界都会回退，
+  每次调用写 `ai_log`（场景 / 耗时 / 状态）。
+- **工程化有数据**：61 个后端测试、7 个前端测试、10 项 e2e；JaCoCo 行覆盖 **83.4%**、门禁 **75%**；
+  Gitee Go CI（JDK 17 + Node 20）全绿。
+- **可部署**：Docker Compose 一键起 MySQL + 后端 + 前端；多阶段构建、非 root、健康检查、安全响应头。
+- **有设计取舍**：掌握度作为主数据模型，一处变化同步图谱 / 雷达 / 薄弱点 / 任务。
+
+| 技术栈 | |
+| --- | --- |
+| 前端 | Vue 3 / TypeScript / Vite / Tailwind / ECharts / Pinia |
+| 后端 | Spring Boot 3 / MyBatis-Plus / MySQL / JWT / Springdoc |
+| AI | DeepSeek（OpenAI 兼容）/ 规则引擎兜底 / `ai_log` 审计 |
+| 工程 | JUnit 5 + Mockito / Vitest / Docker Compose / Gitee Go |
+
+```text
+Browser (Vue 3)
+   │  /api（Nginx 反代）
+   ▼
+Spring Boot 3 ── MyBatis-Plus ── MySQL 8
+   │
+   └── LlmClient ── OpenAI 兼容 API（DeepSeek）
+          └── 超时/异常/越界 → RulePlanner / RuleDiagnoser → ai_log
+```
+
+> 30 秒体验：`Copy-Item .env.example .env` 后 `docker compose up -d --build`，
+> 打开 http://localhost:5173，账号 `demo / 123456`。详细设计见 [docs/architecture.md](docs/architecture.md)。
+
 ---
 
-## 一、交付物清单
+## 一、项目组成
 
 | 交付物 | 位置 | 说明 |
 | --- | --- | --- |
 | 可运行程序（前端） | `frontend/` | Vue 3 + Vite + TypeScript + Tailwind + ECharts |
 | 可运行程序（后端） | `backend/` | Spring Boot 3 + MyBatis-Plus + MySQL + JWT |
 | 数据库脚本 | `db/schema.sql`、`db/seed.sql` | 10 张表 + 2 门课 66 个知识点 + 关系与演示数据 |
-| 课程报告 | `docs/report.md` | 设计说明为主线：需求、架构、交互、视觉、实现、测试 |
+| 设计说明 | `docs/report.md` | 需求、架构、交互、视觉、实现、测试 |
+| 架构说明 | `docs/architecture.md` | 系统图、调用链、LLM 降级语义、数据模型 |
 | 设计规范 | `docs/design-spec.md` | 色彩 / 字阶 / 组件 / 状态 / 无障碍 |
 | 接口文档 | `docs/api.md` + `/swagger-ui.html` | 在线调试 |
-| A3 展板 | `docs/poster/index.html`、`docs/poster/Pathloom-A3.pdf` | 297×420mm 打印版式，已导出可打印 PDF |
-| 视觉素材 | `docs/assets/` | 展板主视觉与报告封面（统一风格） |
+| 视觉展板 | `docs/poster/index.html`、`docs/poster/Pathloom-A3.pdf` | 297×420mm 打印版式 |
 
 ---
 
