@@ -276,4 +276,5 @@ kpId 越界、`ai_log` 写入；让 `cd backend; .\mvnw.cmd test` 可独立验�
 - 后端：`Tests run: 29, Failures: 0, Errors: 0`
 - `git check-attr` 确认 `*.ps1` 为 `text eol=crlf`、GIF 为 binary
 
-**未验证**：`-E2E` 分支尚未真跑（需要后端 + MySQL 同时启动），留待下一轮联调。
+**E2E 分支验证**：临时 MySQL 8.0.29 + 后端启动后执行 `check.ps1 -E2E` → 4 项全部 `[PASS]`
+（29 测试 / typecheck / build / e2e），`CHECK_EXIT=0`；验证后已停止服务，3306/8081/5173 已释放。
