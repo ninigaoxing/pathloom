@@ -2,7 +2,8 @@
 param(
     [string]$DbUser = "root",
     [string]$DbHost = "localhost",
-    [int]$DbPort = 3306
+    [int]$DbPort = 3306,
+    [string]$DbPassword = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -31,9 +32,12 @@ if (-not $mysql) {
 
 if (-not (Test-Path $schema)) { Write-Host "缺少 db\schema.sql" -ForegroundColor Red; exit 1 }
 
-$secure = Read-Host "请输入 MySQL 账号 $DbUser 的密码" -AsSecureString
-$plain = [Runtime.InteropServices.Marshal]::PtrToStringAuto(
-    [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
+$plain = $DbPassword
+if (-not $plain) {
+    $secure = Read-Host "请输入 MySQL 账号 $DbUser 的密码" -AsSecureString
+    $plain = [Runtime.InteropServices.Marshal]::PtrToStringAuto(
+        [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure))
+}
 
 $env:MYSQL_PWD = $plain
 try {

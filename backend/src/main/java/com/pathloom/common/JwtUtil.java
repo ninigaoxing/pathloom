@@ -23,7 +23,8 @@ public class JwtUtil {
                    @Value("${pathloom.jwt.expire-hours:72}") long expireHours) {
         byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
         if (bytes.length < 32) {
-            throw new IllegalStateException("pathloom.jwt.secret 至少需要 32 字节");
+            throw new IllegalStateException(
+                    "pathloom.jwt.secret 必须通过环境变量 JWT_SECRET 提供，且至少 32 字节");
         }
         this.key = Keys.hmacShaKeyFor(bytes);
         this.ttl = Duration.ofHours(expireHours);

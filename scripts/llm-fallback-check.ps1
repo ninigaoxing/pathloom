@@ -52,6 +52,7 @@ $stdout = Join-Path $tmp "fallback-check.out.log"
 $stderr = Join-Path $tmp "fallback-check.err.log"
 
 $env:DB_PASSWORD = $DbPassword
+$env:JWT_SECRET = ([guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N"))
 $env:LLM_API_KEY = "sk-test-invalid"
 $env:LLM_BASE_URL = "http://127.0.0.1:9"
 $env:LLM_TIMEOUT = "8"

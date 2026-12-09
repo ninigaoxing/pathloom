@@ -21,6 +21,8 @@
 | 补充 | 前端 Vitest 组件测试 | 已完成 | 4 个文件 / 7 个用例，`npm test` 全绿 |
 | 补充 | 构建可移植性 + 真实 LLM 门控测试 | 已完成（真实调用通过） | JDK 17 CI 通过；DeepSeek 实连成功，e2e 来源 AI |
 | 补充 | Gitee Go CI | 已完成（已跑通） | `.workflow/pathloom-ci.yml`；`#1`/`#2` 构建全绿 |
+| 补充 | Docker 部署 | 已完成（未本机构建） | compose + 前后端 Dockerfile + Nginx；YAML 已校验 |
+| 补充 | 真实 MySQL 验证 | 已完成 | 密码 123456：init-db + 后端 + e2e 10/10 |
 
 ## 任务记录
 
@@ -354,3 +356,25 @@ CI 使用早期 JDK 17 会报 `invalid flag: -proc:full`。
 - 原始 webm 与 demo-raw 已删除（保留在 .gitignore 规则内）
 
 **说明**：Key 由用户临时提供，未写入仓库；演示数据来自隔离的 `tmp/mysql-data`，不影响原库。
+
+### 2026-12-09 Docker 部署与真实 MySQL 验证
+
+**Docker（本机无 Docker，未实际构建）**：
+- `backend/Dockerfile`：`maven:3.9-eclipse-temurin-17` 构建 → `eclipse-temurin:17-jre` 运行
+- `frontend/Dockerfile`：`node:20-alpine` 构建 → `nginx:1.27-alpine`；`nginx.conf` 将 `/api` 反代到 `backend:8081`
+- `docker-compose.yml`：MySQL 8.0（healthcheck）+ 后端 + 前端；数据放 `mysql-data` volume
+- `.env.example` 提供 `MYSQL_ROOT_PASSWORD` / `JWT_SECRET` / LLM 参数模板；`.env` 已加入 `.gitignore`
+- `application.yml` 支持 `DB_HOST` / `DB_PORT`，便于容器内网访问 mysql
+- 校验：PyYAML 解析通过；**本机未安装 Docker，未构建运行**
+
+**真实 MySQL 验证（用户提供密码 123456）**：
+- `start-mysql.ps1` 启动 `D:\MySQL` 实例，root 连接成功（8.0.29）
+- `init-db.ps1 -DbPassword 123456`（新增 `-DbPassword` 参数）→ 建库 / 表 / 种子导入成功
+- 后端以 `DB_PASSWORD=123456` + `JWT_SECRET` 启动，e2e **10/10 PASS**
+- 不提供 `JWT_SECRET` 启动 → 进程退出，日志报「JWT_SECRET 必须提供且至少 32 字节」
+
+**安全改动（工作区已有并保留）**：
+- `application.yml` 的 JWT secret 改为 `${JWT_SECRET:}`，不再内置默认值
+- `JwtUtil` 错误信息明确指向 `JWT_SECRET`
+- `start.ps1` 新增 `-JwtSecret`，未设置时自动生成临时密钥
+- `llm-fallback-check.ps1` 启动 jar 前自动生成 `JWT_SECRET`，避免直接启动失败

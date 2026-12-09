@@ -32,6 +32,7 @@
 - JDK 17 及以上（JDK 17 为最低要求；本机 23.0.2 已实测编译、单测与运行）
 - Node.js 18+（本机已验证 22.12.0，npm 10.9）
 - MySQL 8.0+（本机 8.0.29，位于 `D:\MySQL\mysql-8.0.29-winx64`；`start.ps1` 会自动检测并尝试启动）
+- `JWT_SECRET`：后端启动必需，至少 32 字节；`start.ps1` 未设置时会自动生成临时密钥
 - **无需安装 Maven**：后端自带 Maven Wrapper（`backend/mvnw.cmd`），首次运行会自行下载 Maven 与依赖
 
 ---
@@ -73,6 +74,7 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1 -CheckOnly
 ```powershell
 # 终端 1：后端（在 backend 目录）
 $env:DB_PASSWORD="你的MySQL密码"
+$env:JWT_SECRET="至少32字节的随机串"
 .\mvnw.cmd spring-boot:run
 
 # 终端 2：前端（在 frontend 目录）
@@ -87,6 +89,22 @@ npm run dev
 - 接口文档：http://localhost:8081/swagger-ui.html
 
 **演示账号：`demo` / `123456`**（首次启动自动创建，自带 3 周计划、已完成任务与错题记录）
+
+### 4. 容器化启动（可选）
+
+需要 Docker Desktop / Docker Engine + Compose：
+
+```powershell
+Copy-Item .env.example .env
+# 编辑 .env，至少修改 MYSQL_ROOT_PASSWORD 和 JWT_SECRET（32 字节以上）
+docker compose up --build
+```
+
+- 前端：http://localhost:5173（Nginx 把 `/api` 反代到后端）
+- 后端：http://localhost:8081
+- 数据在 `mysql-data` volume；`docker compose down -v` 会清空数据库
+
+> 说明：本机未安装 Docker，容器配置已做 YAML 语法校验，但**未实际构建运行**。
 
 ---
 
@@ -109,6 +127,9 @@ $env:LLM_BASE_URL="https://api.deepseek.com"
 $env:LLM_MODEL="deepseek-chat"
 .\mvnw.cmd spring-boot:run
 ```
+
+> 后端启动还需要 `JWT_SECRET`（至少 32 字节）：`scripts\start.ps1` 在未设置时会自动生成临时密钥；
+> 手动启动请先 `$env:JWT_SECRET="<32 字节以上的随机串>"`，生产环境务必固定配置，未提供时启动会直接失败。
 
 **降级策略**：调用超时、额度不足、返回非 JSON、`kpId` 不在课程范围内时，自动切换到规则引擎
 （按掌握度与难度切片生成路径、按关键词与掌握度定位知识点），保证任何环境都能完整演示。
@@ -291,6 +312,7 @@ Pathloom/
 ├── docs/               课程报告、设计规范、接口文档、A3 展板
 ├── scripts/            建库、启动与自测脚本
 ├── .workflow/          Gitee Go 流水线配置
+├── docker-compose.yml  容器化部署（MySQL + 后端 + 前端）
 └── PROGRESS.md         任务进度记录（每完成一项更新）
 ```
 

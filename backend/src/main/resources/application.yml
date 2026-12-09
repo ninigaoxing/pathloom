@@ -11,7 +11,7 @@ spring:
   application:
     name: pathloom
   datasource:
-    url: jdbc:mysql://localhost:3306/pathloom?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false&createDatabaseIfNotExist=true&rewriteBatchedStatements=true
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/pathloom?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false&createDatabaseIfNotExist=true&rewriteBatchedStatements=true
     username: ${DB_USERNAME:root}
     # 密码只从环境变量读取，避免把本机密码提交进仓库
     password: ${DB_PASSWORD:}
@@ -42,7 +42,8 @@ mybatis-plus:
 
 pathloom:
   jwt:
-    secret: ${JWT_SECRET:pathloom-dev-secret-key-change-me-in-production-20260101}
+    # 密钥只从环境变量读取；未设置时 JwtUtil 会因长度不足直接启动失败（至少 32 字节）。
+    secret: ${JWT_SECRET:}
     expire-hours: 72
   llm:
     enabled: ${LLM_ENABLED:true}

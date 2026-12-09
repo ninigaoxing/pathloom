@@ -9,6 +9,9 @@ logs/
 *.local
 *.local.ps1
 tmp/
+.env
+.env.*
+!.env.example
 
 # 课程提交材料：本地留存，不入库（约 15 MB 二进制，含源码 zip 快照）
 课程报告交付/

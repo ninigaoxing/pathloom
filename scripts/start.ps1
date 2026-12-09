@@ -5,6 +5,7 @@ param(
     [string]$LlmApiKey = "",
     [string]$LlmBaseUrl = "https://api.deepseek.com",
     [string]$LlmModel = "deepseek-chat",
+    [string]$JwtSecret = "",
     [switch]$CheckOnly
 )
 
@@ -35,6 +36,7 @@ if (Test-Path $localSecretsFile) {
     if (-not $LlmApiKey -and $env:LLM_API_KEY) { $LlmApiKey = $env:LLM_API_KEY }
     if ($env:LLM_BASE_URL) { $LlmBaseUrl = $env:LLM_BASE_URL }
     if ($env:LLM_MODEL) { $LlmModel = $env:LLM_MODEL }
+    if (-not $JwtSecret -and $env:JWT_SECRET) { $JwtSecret = $env:JWT_SECRET }
 }
 
 $checkFailed = $false
@@ -83,9 +85,15 @@ if (-not $LlmApiKey) {
     if ($key) { $LlmApiKey = $key.Trim() }
 }
 
+if (-not $JwtSecret) {
+    $JwtSecret = [guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")
+    Write-Host "未设置 JWT_SECRET，已生成临时密钥（重启后登录态失效；生产请通过环境变量提供）。" -ForegroundColor Yellow
+}
+
 $envBlock = @(
     "`$env:DB_USERNAME='$DbUser'",
     "`$env:DB_PASSWORD='$DbPassword'",
+    "`$env:JWT_SECRET='$JwtSecret'",
     "`$env:LLM_BASE_URL='$LlmBaseUrl'",
     "`$env:LLM_MODEL='$LlmModel'"
 )
