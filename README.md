@@ -198,6 +198,7 @@ powershell -ExecutionPolicy Bypass -File scripts\e2e-check.ps1
 > 跑完可重新导入 `db/seed.sql` 恢复初始演示状态。
 >
 > 本机实测（2026-12-09）：MySQL 8.0.29 + JDK 23 下 10 项全部 `[PASS]`。
+> 另用真实 DeepSeek Key 复跑一次：路径与诊断来源均为 AI，仍 10/10 `[PASS]`。
 
 ### 6.3 大模型降级验证
 
@@ -255,6 +256,8 @@ cd backend
 ```
 
 未设置 `LLM_API_KEY` 时该测试会自动跳过；设置后真实调用一次模型，校验返回是否包含可解析 JSON。
+2026-12-09 实测：真实 DeepSeek 调用成功（1.1s）；整套 e2e 中路径与诊断来源均为 AI，
+`ai_log` 记录 `plan/success/3219ms` 与 `diagnose/success/1189ms`。
 
 ### 6.4 演示账号
 

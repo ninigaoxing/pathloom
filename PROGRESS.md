@@ -19,7 +19,7 @@
 | 补充 | 测试/验收文档同步 | 已完成 | `report.md` 补 7.7 自动化回归；`acceptance.md` 更新为 29 个测试 |
 | 补充 | 一键检查 `check.ps1` + `.gitattributes` | 已完成 | 3/3 通过（29 测试 + typecheck + build） |
 | 补充 | 前端 Vitest 组件测试 | 已完成 | 4 个文件 / 7 个用例，`npm test` 全绿 |
-| 补充 | 构建可移植性 + 真实 LLM 门控测试 | 已完成 | 移除 `-proc:full`；默认 29 通过 + 1 跳过 |
+| 补充 | 构建可移植性 + 真实 LLM 门控测试 | 已完成（真实调用通过） | JDK 17 CI 通过；DeepSeek 实连成功，e2e 来源 AI |
 | 补充 | Gitee Go CI | 已完成（已跑通） | `.workflow/pathloom-ci.yml`；`#1`/`#2` 构建全绿 |
 
 ## 任务记录
@@ -315,7 +315,12 @@ CI 使用早期 JDK 17 会报 `invalid flag: -proc:full`。
 **验证**：
 - `.\mvnw.cmd clean test` → 29 个用例全绿，`EXIT=0`
 - 默认 `.\mvnw.cmd test` → `Tests run: 30, Failures: 0, Errors: 0, Skipped: 1`（29 通过 + 1 跳过）
-- **未设置 Key，未真实调用 DeepSeek**；设置 `LLM_API_KEY` 后可按 README 6.3 方法 D 执行。
+
+**真实调用验证（2026-12-09）**：
+- 用户临时提供 DeepSeek Key（未写入仓库，建议用后轮换）
+- `OpenAiCompatibleClientLiveTest` → 1 个用例通过（1.1s，返回可解析 JSON）
+- 后端接真实 Key + 临时 MySQL 跑 e2e → 10/10 PASS；路径来源 AI，诊断来源 AI
+- `ai_log`：`plan/success/3219ms`、`diagnose/success/1189ms`
 
 ### 2026-12-09 Gitee Go CI 配置
 
