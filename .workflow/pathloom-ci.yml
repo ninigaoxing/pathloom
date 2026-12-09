@@ -5,7 +5,7 @@ displayName: Pathloom CI
 triggers:
   push:
     branches:
-      include:
+      precise:
         - main
 
 stages:
