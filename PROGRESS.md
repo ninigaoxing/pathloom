@@ -12,6 +12,7 @@
 | P2 | README「测试 / 验收」章节 | 已完成 | 新增「六、测试与验收」：21 项单测、10 项 e2e 覆盖点、3 种降级验证方法、演示账号 |
 | P3 | `LLM_MAX_RETRIES` 参数化 | 已完成 | 默认 0 保持旧行为；顺带修复 4xx 重试后异常未包装、导致不降级的缺陷 |
 | P3 | 2 分钟演示录屏 / GIF | 无法进行 | 缺浏览器录屏/自动化工具；应用本身已在临时 MySQL 上跑通，可人工录制 |
+| 补充 | 降级脚本 `llm-fallback-check.ps1` 参数化 | 已完成 | 去掉旧机器硬编码；临时 MySQL 上真跑 `EXIT=0` |
 
 ## 任务记录
 
@@ -130,5 +131,29 @@ kpId 越界、`ai_log` 写入；让 `cd backend; .\mvnw.cmd test` 可独立验�
 
 **清理**：后端与临时 MySQL 均已停止，3306 / 8081 已释放；`tmp/mysql-data` 保留以便下次复用（已在 .gitignore）。
 
-**说明**：未运行 `scripts/llm-fallback-check.ps1` 本身——它硬编码旧机器路径、默认密码 123456，
-并会 `Stop-Process java` 杀掉所有 Java 进程；本次用等价手工流程验证，不修改该脚本。
+**说明**：当时未运行 `scripts/llm-fallback-check.ps1` 本身——它硬编码旧机器路径、默认密码 123456，
+并会 `Stop-Process java` 杀掉所有 Java 进程；先用等价手工流程验证。该脚本已在下方任务中参数化并真跑通过。
+
+### 2026-12-09 降级脚本参数化（`scripts/llm-fallback-check.ps1`）
+
+**问题**：原脚本写死旧机器路径 `C:\Users\ASUS\Desktop\campus-learning-ai`、默认密码 123456，
+用 `Stop-Process java` 杀掉所有 Java 进程，固定 `Start-Sleep 16`，并写死 MySQL 客户端路径。
+换机器/换密码就跑不了，还会误杀其它 Java 程序。
+
+**改动**：
+- 默认 `-Root` 取仓库根目录；新增 `-BaseUrl`、`-DbUser`、`-DbPassword`、`-MySqlPath`、
+  `-SkipBuild`、`-StartupTimeoutSeconds`
+- 8081 被占用时直接报错并提示 PID，不再结束其它进程
+- jar 不存在时自动 `mvnw package -DskipTests`
+- 轮询登录接口判断就绪（最多 90 秒），替代固定 sleep
+- 只停止自己 `Start-Process` 的 PID；日志写到 `tmp/`
+- MySQL 客户端自动从 PATH 与常见路径查找；找不到就跳过查询并提示
+- 文件保存为 UTF-8 with BOM：Windows PowerShell 5.1 才能正确解析中文
+
+**验证（真实执行，与验收命令一致）**：
+- 临时 MySQL 8.0.29 运行中，执行 `powershell -ExecutionPolicy Bypass -File scripts\llm-fallback-check.ps1`
+- 自动打包 `BUILD SUCCESS`；生成耗时 0.2s，来源 `RULE`；
+  `ai_log` 新增 `error / 38ms / 模型服务超时或不可达`；脚本退出码 `0`
+- 结束时只停止自己启动的 PID（33300），未影响其它进程
+
+**限制**：脚本要求 8081 空闲、MySQL 已在 3306 运行；若后端已在跑，请先停止再执行。

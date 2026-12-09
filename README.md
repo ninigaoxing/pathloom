@@ -199,13 +199,14 @@ FROM pathloom.ai_log ORDER BY id DESC LIMIT 5;
 **方法 C：脚本自动化**
 
 ```powershell
-# 前置：先在 backend 目录执行 .\mvnw.cmd package -DskipTests 生成 jar
-powershell -ExecutionPolicy Bypass -File scripts\llm-fallback-check.ps1 -Root D:\Projects\Pathloom -DbPassword 你的密码
+# 前置：MySQL 已启动；脚本会自动打包 jar（已有 jar 可加 -SkipBuild）
+powershell -ExecutionPolicy Bypass -File scripts\llm-fallback-check.ps1 -DbPassword 你的密码
 ```
 
-脚本会以 `LLM_BASE_URL=http://127.0.0.1:9` 重启后端，生成一次路径并打印来源与最近 3 条 `ai_log`，
-预期看到「已自动降级」。注意它需要本机 MySQL 客户端（默认路径
-`C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe`），并会强制结束现有 java 进程、占用 8081。
+脚本默认以仓库根目录为 `-Root`，会检查 8081 是否空闲、自动 `mvnw package`、以不可达模型地址启动后端，
+生成一次路径并打印来源与最近 3 条 `ai_log`；结束后**只停止自己启动的进程**。
+MySQL 客户端会从 PATH 或常见安装路径自动查找（也可用 `-MySqlPath` 指定）。
+本机实测（2026-12-09）：自动打包 → 0.2 秒回退 `RULE` → `ai_log` 新增 `error / 38ms`，脚本退出码 0。
 
 ### 6.4 演示账号
 
