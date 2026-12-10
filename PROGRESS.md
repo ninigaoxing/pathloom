@@ -502,3 +502,10 @@ CI 使用早期 JDK 17 会报 `invalid flag: -proc:full`。
   主机可见空间增加约 0.8 GB；缓存从 2.27 GB 降到 646 MB）
 - 清理本会话 `%TEMP%` 下的 dsh-spill / pathloom 日志
 - 未动运行中的镜像、容器、MySQL 数据卷，三个容器仍 healthy
+
+### 2026-12-10 仓库更名为 pathloom
+
+- Gitee 仓库由 `vue-major-project` 改名为 `pathloom`
+- 本地 `origin` 更新为 `https://gitee.com/lijiaxiang-git/pathloom.git`
+- 核对：新远程 `main` = 本地 `8779bb7`，`0 ahead / 0 behind`
+- 仓库内没有旧地址引用；README 顶部补充在线仓库地址

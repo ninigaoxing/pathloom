@@ -1,5 +1,7 @@
 # 知径 Pathloom · AI 学习路径与知识图谱
 
+> 在线仓库：https://gitee.com/lijiaxiang-git/pathloom
+
 面向大学生的 Web 端学习伴侣：把一门课拆成一张可探索的知识图谱，用掌握度标记真实位置，
 再让 AI 把目标铺成一周一周能执行的学习路径，并用错题诊断持续修正缺口。
 
